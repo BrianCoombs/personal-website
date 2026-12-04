@@ -8,7 +8,12 @@ const nextConfig: NextConfig = {
   compress: true,
   // Static games built elsewhere and copied into public/ (e.g. fun-projects/dice).
   async rewrites() {
-    return [{ source: '/dice', destination: '/dice/index.html' }];
+    return [
+      { source: '/dice', destination: '/dice/index.html' },
+      // Sushi Ledger is its own Vercel project (BrianCoombs/sushi-ledger, basePath /sushi).
+      { source: '/sushi', destination: 'https://sushi-ledger-alpha.vercel.app/sushi' },
+      { source: '/sushi/:path*', destination: 'https://sushi-ledger-alpha.vercel.app/sushi/:path*' },
+    ];
   },
 };
 
