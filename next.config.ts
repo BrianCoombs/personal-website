@@ -6,6 +6,12 @@ const nextConfig: NextConfig = {
   },
   poweredByHeader: false,
   compress: true,
+  outputFileTracingIncludes: {
+    '/for-fun/[[...path]]': ['./private-apps/for-fun/**/*'],
+  },
+  async redirects() {
+    return [{ source: '/blackjack', destination: '/for-fun/apps/blackjack', permanent: false }];
+  },
   // Static games built elsewhere and copied into public/ (e.g. fun-projects/dice).
   async rewrites() {
     return [

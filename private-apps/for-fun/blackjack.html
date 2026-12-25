@@ -1,0 +1,775 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#163d32">
+  <title>Blackjack · Single-deck lab</title>
+  <style>
+    :root { color-scheme: light; --paper:#f5f3ec; --ink:#173c32; --muted:#626a62; --line:#d9ddd2; --green:#236346; --red:#a83832; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100dvh; background:var(--paper); color:var(--ink); font-family:"Avenir Next",Avenir,"Segoe UI",sans-serif; }
+    main { max-width:760px; margin:0 auto; padding:42px 24px 28px; }
+    header { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:30px; }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .suit { font:38px Georgia,serif; }
+    h1 { margin:0; font:32px Georgia,serif; letter-spacing:-1px; }
+    .subtitle { margin:4px 0 0; color:var(--muted); font-size:13px; }
+    button,input { font:inherit; }
+    button { cursor:pointer; touch-action:manipulation; }
+    button:focus-visible,input:focus-visible { outline:3px solid #c58a2c; outline-offset:4px; }
+    button:disabled { opacity:.42; cursor:not-allowed; }
+    .text-button { border:0; background:none; color:var(--muted); padding:10px 0 10px 10px; font-size:13px; text-decoration:underline; text-underline-offset:4px; }
+    .bankroll { background:var(--ink); color:#faf9f2; border-radius:20px; padding:30px 32px; background-image:radial-gradient(ellipse at top right,#285445,transparent 70%); }
+    .label { font-size:12px; font-weight:600; letter-spacing:1.6px; text-transform:uppercase; }
+    .amount { margin:8px 0 20px; font-size:clamp(44px,9vw,68px); line-height:1.1; font-weight:500; letter-spacing:-3px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+    .net-line { display:flex; align-items:center; justify-content:space-between; border-top:1px solid #547164; padding-top:18px; gap:12px; }
+    .net-line span { color:#d1ded4; font-size:14px; }
+    #net { font-size:24px; font-variant-numeric:tabular-nums; }
+    #net.positive { color:#b4ecc6; } #net.negative { color:#ffb4aa; }
+    .settings { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin:26px 0; }
+    label { display:block; font-size:13px; font-weight:600; margin-bottom:8px; }
+    .money-input { display:flex; align-items:center; background:#fffef9; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+    .money-input span { padding-left:16px; color:var(--muted); }
+    input { width:100%; min-width:0; padding:13px 12px; background:transparent; border:0; color:var(--ink); font-size:20px; font-variant-numeric:tabular-nums; }
+    input:focus-visible { outline-offset:-3px; }
+    .section-title { margin:0 0 12px; font-size:14px; font-weight:600; }
+    .actions { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .result { padding:22px 12px; border:1px solid transparent; border-radius:12px; font-size:20px; font-weight:600; transition:transform .12s,filter .12s; }
+    .result:active:not(:disabled) { transform:scale(.98); }
+    .result:hover:not(:disabled) { filter:brightness(.95); }
+    .win { background:var(--green); color:white; }
+    .loss { background:#f0dfd8; color:#842b26; border-color:#e2c6be; }
+    .result small { display:block; margin-top:5px; font-size:13px; font-weight:400; opacity:.9; }
+    .secondary { display:flex; justify-content:space-between; align-items:center; margin:12px 0 0; gap:16px; }
+    .push { border:1px solid var(--line); border-radius:8px; padding:11px 18px; color:var(--ink); background:transparent; font-size:14px; }
+    [hidden] { display:none !important; }
+    .modifiers { display:flex; gap:10px; margin-bottom:14px; }
+    .push[aria-pressed="true"] { background:var(--ink); border-color:var(--ink); color:white; }
+    .blackjack { padding:15px 10px; font-size:16px; }
+    .split-hand { border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:12px; }
+    .split-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
+    .split-head h3 { margin:0; font-size:15px; }
+    select { width:100%; padding:12px; font:inherit; color:var(--ink); background:#fffef9; border:1px solid var(--line); border-radius:8px; }
+    select:focus-visible { outline:3px solid #c58a2c; outline-offset:3px; }
+    .round-note { margin:12px 0; color:var(--muted); font-size:13px; line-height:1.5; }
+    #record-split { width:100%; }
+    .hand-description { flex:1; min-width:0; }
+    .hand-description small { display:block; font-size:11px; color:var(--muted); margin-top:3px; }
+    #message { min-height:20px; margin:12px 0 0; color:var(--muted); font-size:13px; }
+    #message.error { color:var(--red); }
+    .stats { display:grid; grid-template-columns:repeat(4,1fr); border-top:1px solid var(--line); border-bottom:1px solid var(--line); padding:20px 0; margin-top:18px; gap:10px; }
+    .stat strong { display:block; font-size:23px; font-weight:500; font-variant-numeric:tabular-nums; }
+    .stat span { font-size:12px; color:var(--muted); }
+    .history-head { display:flex; align-items:center; justify-content:space-between; margin-top:24px; }
+    .history-head h2 { margin:0; font-size:15px; font-weight:600; }
+    .history-head span { font-size:12px; color:var(--muted); }
+    #history { list-style:none; margin:12px 0 0; padding:0; }
+    #history li { display:flex; align-items:center; gap:12px; padding:11px 0; font-size:14px; }
+    .hand-number { color:var(--muted); width:34px; font-size:12px; }
+    .hand-bet { color:var(--muted); margin-left:auto; font-size:12px; }
+    .hand-profit { min-width:80px; text-align:right; font-weight:600; font-variant-numeric:tabular-nums; }
+    .positive { color:var(--green); } .negative { color:var(--red); }
+    #empty { margin:20px 0 24px; color:var(--muted); font-size:14px; }
+    footer { color:var(--muted); font-size:11px; line-height:1.8; margin-top:24px; }
+    @media(max-width:480px) { main { padding:24px 18px; } header { margin-bottom:24px; } h1 { font-size:28px; } .bankroll { padding:25px; } .result { font-size:18px; } .settings { gap:12px; } }
+    @media(prefers-reduced-motion:reduce) { .result { transition:none; } }
+  main { max-width:920px; }
+.s-tabs { display:flex; gap:4px; padding:4px; background:#e7e9e0; border-radius:10px; margin:-4px 0 24px; }
+.s-tabs button { flex:1; border:0; border-radius:7px; padding:12px; color:var(--muted); background:transparent; font-weight:600; }
+.s-tabs button[aria-pressed="true"] { color:var(--ink); background:#fffef9; box-shadow:0 1px 3px #173c3212; }
+.s-summary { display:flex; justify-content:space-between; gap:20px; align-items:center; padding:22px 26px; border:1px solid var(--line); border-radius:14px; background:#fffef9; }
+.s-summary>div { display:flex; flex-direction:column; gap:5px; }
+.s-summary strong { font-size:36px; font-weight:500; letter-spacing:-1px; font-variant-numeric:tabular-nums; }
+.s-summary span:last-child { color:var(--muted); font-size:12px; }
+.s-summary .s-profit { text-align:right; }.s-profit strong { font-size:27px; }
+.s-counts { display:grid; grid-template-columns:1fr 1fr 1fr auto; align-items:center; gap:18px; padding:22px 0 8px; }
+.s-counts div span { display:block; color:var(--muted); font-size:12px; margin-bottom:5px; }
+.s-counts strong { font-size:27px; font-weight:500; font-variant-numeric:tabular-nums; }
+.s-count-note { font-size:12px; color:var(--muted); margin:0 0 22px; }
+.s-betting { display:flex; align-items:end; gap:14px; margin-bottom:10px; }
+.s-betting>div:first-child { flex:1.5; }.s-betting>div { flex:1; min-width:0; }
+#sim-panel input { background:#fffef9; border:1px solid var(--line); border-radius:8px; padding:11px; font-size:16px; }
+#sim-panel select { padding:11px 8px; font-size:14px; min-height:45px; }
+.s-next { padding:0 0 2px 6px; text-align:right; }.s-next span { display:block; font-size:12px; color:var(--muted); }.s-next strong { font-size:28px; font-weight:500; }
+.s-details { border-top:1px solid var(--line); padding:14px 0; font-size:13px; }
+.s-details summary { cursor:pointer; font-weight:600; padding:4px 0; }.s-details p { color:var(--muted); line-height:1.65; margin:12px 0; }
+.s-details a { color:var(--green); text-underline-offset:3px; }
+.s-ramp { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; }.s-ramp label { font-size:12px; }
+.s-ramp input { text-align:center; }.s-ramp .s-current-bucket input { border-color:var(--green)!important; background:#e9f1e7!important; }
+.s-starting { max-width:280px; margin-top:18px; }
+.s-table { background:radial-gradient(ellipse at center,#285c47,#163d32); border:1px solid #133c2d; color:#f7f7ec; border-radius:20px; padding:22px 24px; margin-top:6px; }
+.s-table-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:14px; }
+.s-table-heading strong { font-weight:500; color:#d0e1cc; font-size:13px; }
+.s-cards { display:flex; flex-wrap:wrap; gap:8px; min-height:103px; padding:12px 0; }
+.s-card { position:relative; flex:0 0 56px; height:80px; border-radius:6px; padding:7px; background:#fffdf4; color:#193d32; box-shadow:0 2px 4px #001a1260; font:600 20px Georgia,serif; display:flex; flex-direction:column; justify-content:space-between; }
+.s-card .s-card-suit { font-size:25px; text-align:center; }.s-card .s-card-tag { position:absolute; font:10px 'Avenir Next',sans-serif; bottom:5px; right:5px; }
+.s-card.s-red { color:#a12d2a; }.s-card.s-back { background:repeating-linear-gradient(45deg,#285845,#285845 4px,#346653 4px,#346653 8px); border:3px solid #e1e7d5; align-items:center; justify-content:center; color:#e1e7d5; font-size:26px; }
+.s-placeholder { align-self:center; color:#c3d8c4; font-size:14px; }
+.s-table-rule { font-size:9px; letter-spacing:1.3px; color:#bbcfb8; text-align:center; border-top:1px solid #597864; padding:15px 0 12px; }
+.s-player-hand { padding:12px; border-radius:10px; border:1px solid transparent; margin:4px -12px; }.s-player-hand.s-active { border-color:#acc891; background:#ffffff08; }
+.s-player-hand .s-table-heading { font-size:13px; }.s-player-hand .s-cards { min-height:96px; padding-bottom:0; }
+.s-hand-result { margin:10px 0 0; color:#e2ecd9; font-size:13px; }.s-controls { display:flex; flex-wrap:wrap; gap:9px; margin-top:14px; }
+.s-advice { margin-top:14px; padding:16px 18px; background:#e6eedf; border:1px solid #c8d8bd; border-radius:10px; }
+.s-advice-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; }.s-advice-heading span { font-size:12px; font-weight:600; }.s-advice-heading strong { font-size:20px; }
+.s-advice p { margin:9px 0; font-size:13px; line-height:1.5; }.s-advice small { display:block; color:#52644e; font-size:11px; line-height:1.6; }.s-advice a { color:inherit; text-underline-offset:2px; }
+.s-controls .push.s-recommended { background:var(--green); color:white; border-color:var(--green); box-shadow:0 0 0 2px #f5f3ec,0 0 0 4px #93ae83; }
+.s-controls .result { flex:1.4; padding:13px 18px; font-size:16px; border-radius:9px; white-space:nowrap; }.s-controls .push { flex:1; padding:12px 10px; white-space:nowrap; }
+#s-message { min-height:38px; font-size:13px; line-height:1.5; color:var(--muted); margin:12px 0; }#s-message.error { color:var(--red); }
+.s-count-key { display:flex; gap:12px; margin-top:14px; }.s-count-key span { flex:1; background:#e7eadf; padding:12px; border-radius:7px; text-align:center; }.s-count-key b { margin-right:8px; }
+.s-composition { display:grid; grid-template-columns:repeat(13,1fr); gap:5px; }.s-composition div { padding:8px 2px; border:1px solid var(--line); border-radius:5px; text-align:center; }.s-composition strong { font-size:13px; display:block; }.s-composition span { display:block; margin-top:5px; font-size:11px; color:var(--muted); }
+.s-comparison { border-top:1px solid var(--line); padding-top:22px; margin-top:4px; }.s-comparison h2 { font:23px Georgia,serif; margin:0 0 18px; }
+.s-compare-numbers { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }.s-compare-numbers span { font-size:12px; color:var(--muted); display:block; }.s-compare-numbers strong { display:block; margin-top:5px; font-size:24px; font-weight:500; font-variant-numeric:tabular-nums; }
+#s-chart { width:100%; height:170px; display:block; margin-top:14px; }.s-explanation { font-size:12px; line-height:1.7; color:var(--muted); margin:0 0 18px; }
+.s-legend { display:flex; gap:20px; font-size:11px; color:var(--muted); margin:0 0 14px; }.s-legend span:before { content:''; display:inline-block; width:18px; height:3px; background:var(--green); vertical-align:middle; margin-right:7px; }.s-legend span+span:before { background:#b48329; }
+.s-history-wrap { overflow-x:auto; }.s-history { width:100%; border-collapse:collapse; font-size:12px; margin-top:12px; text-align:left; }.s-history th { font-size:11px; color:var(--muted); font-weight:500; white-space:nowrap; padding:8px; border-bottom:1px solid var(--line); }.s-history td { padding:10px 8px; line-height:1.5; }.s-history td:last-child { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }.s-history th:last-child { text-align:right; }.s-rules { margin-top:18px; }
+@media(max-width:600px) { .s-counts { gap:8px; grid-template-columns:1fr 1fr 1fr; }.s-counts .push { grid-column:1/-1; margin-top:4px; }.s-counts strong { font-size:25px; }.s-betting { flex-wrap:wrap; gap:12px; }.s-betting>div:first-child { flex-basis:48%; }.s-betting>div { flex-basis:40%; }.s-next { display:flex; align-items:center; justify-content:space-between; }.s-next strong { font-size:23px; }.s-table { padding:18px; }.s-summary { padding:18px; gap:10px; }.s-summary strong { font-size:30px; }.s-summary .s-profit strong { font-size:24px; }.s-summary .label { font-size:9px; letter-spacing:1px; }.s-controls #s-deal { flex-basis:100%; }.s-controls .push { flex-basis:40%; }.s-compare-numbers strong { font-size:22px; }.s-composition { grid-template-columns:repeat(7,1fr); }.s-ramp { gap:5px; }.s-ramp input { padding:9px 4px!important; }.s-history td,.s-history th { padding:8px 4px; font-size:11px; }.s-history td:nth-child(4) { min-width:70px; }.s-summary>div { min-width:0; }.s-summary strong,.s-next strong { overflow-wrap:anywhere; } }
+
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><span class="suit" aria-hidden="true">♠</span><div><h1>Blackjack</h1><p class="subtitle">Single-deck lab & session tracker.</p></div></div>
+    <button class="text-button" id="reset" hidden>New session</button><button class="text-button" id="s-reset">New simulation</button>
+  </header>
+  <nav class="s-tabs" aria-label="Tracker mode"><button id="sim-tab" aria-pressed="true">Play simulator</button><button id="manual-tab" aria-pressed="false">Manual tracker</button></nav>
+  <section id="sim-panel" aria-label="Single-deck blackjack simulator">
+  <div class="s-summary">
+    <div><span class="label">Available bankroll</span><strong id="s-cash">$100.00</strong><span id="s-risk">No bet in play</span></div>
+    <div class="s-profit"><span class="label">Total profit / loss</span><strong id="s-profit">$0.00</strong><span id="s-rounds">0 rounds played</span></div>
+  </div>
+  <div class="s-counts" aria-label="Hi-Lo count">
+    <div><span>Running count</span><strong id="s-running">0</strong></div>
+    <div><span>True count</span><strong id="s-true">0.0</strong></div>
+    <div><span>Cards in deck</span><strong id="s-left">52 / 52</strong></div>
+    <button class="push" id="s-shuffle">Shuffle deck</button>
+  </div>
+  <p class="s-count-note" id="s-count-note">0 exposed cards · 1.00 decks remaining</p>
+  <div class="s-betting">
+    <div><label for="s-mode">Bet sizing</label><select id="s-mode"><option value="ramp">Follow count ramp</option><option value="flat">Flat bet</option><option value="manual">Set my own bet</option></select></div>
+    <div><label for="s-unit">Base unit ($)</label><input id="s-unit" type="number" min="0.01" max="1000000" step="0.01" value="1.00" inputmode="decimal"></div>
+    <div id="s-manual-wrap" hidden><label for="s-manual-bet">Your bet ($)</label><input id="s-manual-bet" type="number" min="0.01" max="1000000" step="0.01" value="1.00" inputmode="decimal"></div>
+    <div class="s-next"><span id="s-bet-label">Next opening bet</span><strong id="s-next-bet">$1.00</strong></div>
+  </div>
+  <p class="s-count-note" id="s-bet-explanation">TC 0 → 1 unit × $1.00 = $1.00.</p>
+  <details class="s-details" id="s-ramp-details">
+    <summary>Bet ramp & simulation settings</summary>
+    <p>An editable experiment: choose the number of base units to bet at each true-count level. The ramp uses the count rounded down before dealing.</p>
+    <div class="s-ramp" id="s-ramp">
+      <div><label for="s-ramp-0">TC ≤ 0</label><input id="s-ramp-0" type="number" min="1" max="100" step="1" value="1"></div>
+      <div><label for="s-ramp-1">TC +1</label><input id="s-ramp-1" type="number" min="1" max="100" step="1" value="1"></div>
+      <div><label for="s-ramp-2">TC +2</label><input id="s-ramp-2" type="number" min="1" max="100" step="1" value="2"></div>
+      <div><label for="s-ramp-3">TC +3</label><input id="s-ramp-3" type="number" min="1" max="100" step="1" value="4"></div>
+      <div><label for="s-ramp-4">TC ≥ +4</label><input id="s-ramp-4" type="number" min="1" max="100" step="1" value="8"></div>
+    </div>
+    <div class="s-starting"><label for="s-buyin">Buy-in for new simulation ($)</label><input id="s-buyin" type="number" min="0.01" max="1000000" step="0.01" value="100.00" inputmode="decimal"></div>
+    <p>Use “New simulation” to apply the buy-in and clear results. Shuffling only resets the deck and count.</p>
+  </details>
+  <div class="s-table" aria-label="Blackjack table">
+    <div class="s-table-heading"><span>Dealer</span><strong id="s-dealer-total">Waiting to deal</strong></div>
+    <div class="s-cards" id="s-dealer-cards"><span class="s-placeholder">One deck. Fifty-two cards. Your move.</span></div>
+    <div class="s-table-rule">BLACKJACK PAYS 3:2 · DEALER STANDS ON ALL 17s</div>
+    <div id="s-player-hands"></div>
+  </div>
+  <aside class="s-advice" aria-label="Basic strategy recommendation" aria-live="polite" aria-atomic="true">
+    <div class="s-advice-heading"><span>Basic strategy</span><strong id="s-advice-action">Deal to see your move</strong></div>
+    <p id="s-advice-why">A recommendation will appear for your active hand.</p>
+    <small>1 deck · dealer stands on soft 17 · double after split allowed.<br>Uses <a href="https://wizardofodds.com/games/blackjack/strategy/1-deck/" target="_blank" rel="noopener noreferrer">standard basic strategy</a>, without count or deck-composition deviations.</small>
+  </aside>
+  <div class="s-controls">
+    <button class="result win" id="s-deal">Deal · $1.00</button>
+    <button class="push" id="s-hit" disabled>Hit</button><button class="push" id="s-stand" disabled>Stand</button>
+    <button class="push" id="s-double" disabled>Double down</button><button class="push" id="s-split" disabled>Split</button>
+  </div>
+  <p id="s-message" role="status">Fresh 52-card deck. Running count reset to 0.</p>
+  <details class="s-details">
+    <summary>Read the count & see the remaining cards</summary>
+    <div class="s-count-key"><span><b>2–6</b> +1</span><span><b>7–9</b> 0</span><span><b>10–A</b> −1</span></div>
+    <p>Every exposed card updates the Hi-Lo running count. A positive count means proportionally more high cards remain; a negative count means more low cards remain. It does not predict the next hand.</p>
+    <p id="s-equation">True count = running count ÷ decks remaining.</p>
+    <div id="s-composition" class="s-composition" aria-label="Unseen cards by rank"></div>
+    <p>These are <b>unseen</b> cards, including the hidden dealer card. The true-count denominator uses the undealt deck; the hidden card is never added to the running count until revealed.</p>
+    <p><a href="https://wizardofodds.com/games/blackjack/card-counting/high-low/" target="_blank" rel="noopener noreferrer">How the Hi-Lo count works</a></p>
+  </details>
+  <section class="s-comparison" aria-labelledby="s-comparison-title">
+    <h2 id="s-comparison-title">What did bet sizing change?</h2>
+    <div class="s-compare-numbers"><div><span>Your bets · profit</span><strong id="s-actual-net">$0.00</strong></div><div><span>Flat base unit · profit</span><strong id="s-flat-net">$0.00</strong></div><div><span>Difference</span><strong id="s-difference">$0.00</strong></div></div>
+    <canvas id="s-chart" height="170" role="img" aria-label="Cumulative profit by round: green is your actual bets, gold is hypothetical flat betting."></canvas>
+    <p class="s-legend"><span>Your bets</span><span>Flat base unit</span></p>
+    <p class="s-explanation">Same cards and decisions, different opening bet. The flat comparison uses each round’s base-unit setting, including the same splits and doubles. It is hypothetical, without a bankroll limit. Short runs show variance, not proof of an advantage.</p>
+  </section>
+  <div class="history-head"><h2>Round history</h2><span>Latest 12</span></div>
+  <div class="s-history-wrap"><table class="s-history"><thead><tr><th>Round</th><th>TC at deal</th><th>Opening bet</th><th>Result</th><th>Profit</th></tr></thead><tbody id="s-history"></tbody></table></div>
+  <p id="s-empty" class="round-note">Deal a round to start your experiment.</p>
+  <details class="s-details s-rules"><summary>Table rules</summary><p>One deck, no replacement. Dealer peeks for blackjack and stands on soft 17. Blackjack pays 3:2, rounded to cents. Double on any first two cards, including after a split. Split equal-value cards into up to four hands. Split aces receive one card each, with no resplit; a split 21 pays 1:1. No insurance or surrender.</p><p>The cut card is at 75% penetration: with 13 or fewer cards left, finish the round and shuffle before the next deal. Shuffling is disabled during a round. If the deck runs out during an unusually long round, that round is void and all bets are returned.</p></details>
+  <footer id="s-save-status">Simulator saved automatically in this browser. Manual tracker has a separate bankroll. Works offline.</footer>
+</section>
+
+  <div id="manual-panel" hidden>
+  <section class="bankroll" aria-label="Session balance" aria-live="polite" aria-atomic="true">
+    <div class="label">Your bankroll</div>
+    <div class="amount" id="balance">$100.00</div>
+    <div class="net-line"><span>Total profit / loss</span><strong id="net">$0.00</strong></div>
+  </section>
+  <div class="settings">
+    <div><label for="buyin">Starting buy-in</label><div class="money-input"><span aria-hidden="true">$</span><input id="buyin" type="number" min="0.01" max="1000000" step="0.01" inputmode="decimal" value="100.00"></div></div>
+    <div><label for="bet">Bet per hand</label><div class="money-input"><span aria-hidden="true">$</span><input id="bet" type="number" min="0.01" max="1000000" step="0.01" inputmode="decimal" value="1.00"></div></div>
+  </div>
+  <section aria-labelledby="record-title">
+    <h2 class="section-title" id="record-title">Who won the hand?</h2>
+    <div class="modifiers">
+      <button class="push" id="double" aria-pressed="false">Double down · 2× bet</button>
+      <button class="push" id="split" aria-pressed="false">Split · 2 hands</button>
+    </div>
+    <div id="normal-hand">
+    <div class="actions">
+      <button class="result win" id="win">Player win<small id="win-value">+$1.00</small></button>
+      <button class="result loss" id="loss">Dealer win<small id="loss-value">−$1.00</small></button>
+      <button class="result win blackjack" id="player-blackjack">Player blackjack<small id="blackjack-value">+$1.50 · pays 3:2</small></button>
+      <button class="result loss blackjack" id="dealer-blackjack">Dealer blackjack<small id="dealer-blackjack-value">−$1.00</small></button>
+    </div>
+    <p class="round-note" id="hand-note">Both have blackjack? Record a push.</p>
+    <button class="push" id="push">Push / tie</button>
+    </div>
+    <div id="split-hands" hidden>
+      <div class="split-hand">
+        <div class="split-head"><h3 id="hand-1-title">Hand 1 · $1.00</h3><button class="push" id="double-1" aria-pressed="false" aria-label="Double down on hand 1">Double down</button></div>
+        <label for="result-1">Hand 1 result</label><select id="result-1"><option value="">Choose result</option><option value="win">Player win</option><option value="loss">Dealer win</option><option value="push">Push / tie</option></select>
+      </div>
+      <div class="split-hand">
+        <div class="split-head"><h3 id="hand-2-title">Hand 2 · $1.00</h3><button class="push" id="double-2" aria-pressed="false" aria-label="Double down on hand 2">Double down</button></div>
+        <label for="result-2">Hand 2 result</label><select id="result-2"><option value="">Choose result</option><option value="win">Player win</option><option value="loss">Dealer win</option><option value="push">Push / tie</option></select>
+      </div>
+      <p class="round-note">Settle each hand separately. A 21 after splitting pays 1:1.</p>
+      <button class="result win" id="record-split">Record both hands<small id="split-value">$2.00 total bet</small></button>
+    </div>
+    <div class="secondary"><span class="round-note" id="wager">This round: $1.00</span><button class="text-button" id="undo" disabled>Undo last round</button></div>
+    <p id="message" role="status">Ready for your first hand.</p>
+  </section>
+  <section class="stats" aria-label="Session statistics">
+    <div class="stat"><strong id="hands">0</strong><span>Hands played</span></div>
+    <div class="stat"><strong id="wins">0</strong><span>Player wins</span></div>
+    <div class="stat"><strong id="losses">0</strong><span>Dealer wins</span></div>
+    <div class="stat"><strong id="pushes">0</strong><span>Pushes</span></div>
+  </section>
+  <section aria-labelledby="history-title">
+    <div class="history-head"><h2 id="history-title">Recent hands</h2><span>Latest 10</span></div>
+    <p id="empty">Your hands will appear here.</p><ol id="history" reversed></ol>
+  </section>
+  <footer>Blackjack pays 3:2 (rounded to the nearest cent). Other wins pay 1:1.<br>Dealer blackjack loses your bet; two blackjacks push. Double down doubles the bet.<br>Split creates two hands; either can be doubled. Pushes return the hand’s bet.<br><span id="save-status">Saved automatically in this browser. Works offline.</span></footer>
+  </div>
+</main>
+<script>
+(() => {
+  'use strict';
+  const KEY = 'blackjack-tracker-v1';
+  const $ = id => document.getElementById(id);
+  const labels = { win:'Player win', loss:'Dealer win', push:'Push', 'player-blackjack':'Player blackjack', 'dealer-blackjack':'Dealer blackjack' };
+  const freshDraft = () => ({ split:false, doubled:[false,false], results:['',''] });
+  const fresh = () => ({ buyin:10000, bet:100, history:[], draft:freshDraft() });
+  const money = cents => new Intl.NumberFormat('en-US', { style:'currency', currency:'USD' }).format(cents / 100);
+  const signed = cents => cents === 0 ? money(0) : (cents > 0 ? '+' : '−') + money(Math.abs(cents));
+  const validMoney = n => Number.isSafeInteger(n) && n > 0 && n <= 100000000;
+  const validDraft = d => d && typeof d.split === 'boolean' && Array.isArray(d.doubled) && d.doubled.length === 2 && d.doubled.every(x => typeof x === 'boolean') && Array.isArray(d.results) && d.results.length === 2 && d.results.every(x => ['','win','loss','push'].includes(x));
+  let state = fresh();
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY));
+    if (saved && validMoney(saved.buyin) && validMoney(saved.bet) && Array.isArray(saved.history) && saved.history.every(h => h && Object.hasOwn(labels,h.result) && Number.isSafeInteger(h.bet) && h.bet > 0 && h.bet <= 200000000)) {
+      state = { ...saved, draft:validDraft(saved.draft) ? saved.draft : freshDraft() };
+    }
+  } catch { $('save-status').textContent = 'Browser saving is unavailable. Keep this tab open to retain your session.'; }
+  const profit = h => h.result === 'player-blackjack' ? Math.round(h.bet * 1.5) : h.result === 'win' ? h.bet : ['loss','dealer-blackjack'].includes(h.result) ? -h.bet : 0;
+  const net = () => state.history.reduce((total,h) => total + profit(h),0);
+  const handBet = i => state.bet * (state.draft.doubled[i] ? 2 : 1);
+  const wager = () => handBet(0) + (state.draft.split ? handBet(1) : 0);
+  function save() {
+    try { localStorage.setItem(KEY,JSON.stringify(state)); }
+    catch { $('save-status').textContent = 'Could not save this session. Keep this tab open to retain it.'; }
+  }
+  function message(text,error=false) { $('message').textContent=text; $('message').classList.toggle('error',error); }
+  function readAmount(id) {
+    const input = $(id), cents = Math.round(Number(input.value) * 100);
+    return input.value.trim() && input.validity.valid && validMoney(cents) ? cents : null;
+  }
+  function render() {
+    const total = net(), d = state.draft;
+    $('balance').textContent = money(state.buyin + total);
+    $('net').textContent = signed(total);
+    $('net').className = total > 0 ? 'positive' : total < 0 ? 'negative' : '';
+    $('win-value').textContent = signed(handBet(0));
+    $('loss-value').textContent = signed(-handBet(0));
+    $('blackjack-value').textContent = signed(Math.round(state.bet * 1.5)) + ' · pays 3:2';
+    $('dealer-blackjack-value').textContent = signed(-state.bet);
+    $('player-blackjack').disabled = d.doubled[0];
+    $('dealer-blackjack').disabled = d.doubled[0];
+    $('hand-note').textContent = d.doubled[0] ? 'Doubled hand: choose player win, dealer win, or push.' : 'Both have blackjack? Record a push.';
+    $('double').hidden = d.split;
+    $('double').setAttribute('aria-pressed',String(d.doubled[0]));
+    $('split').setAttribute('aria-pressed',String(d.split));
+    $('split').textContent = d.split ? 'Cancel split' : 'Split · 2 hands';
+    $('normal-hand').hidden = d.split;
+    $('split-hands').hidden = !d.split;
+    for (let i=0; i<2; i++) {
+      $('hand-' + (i+1) + '-title').textContent = 'Hand ' + (i+1) + ' · ' + money(handBet(i));
+      $('double-' + (i+1)).setAttribute('aria-pressed',String(d.doubled[i]));
+      $('result-' + (i+1)).value = d.results[i];
+    }
+    $('wager').textContent = 'This round: ' + money(wager());
+    $('split-value').textContent = money(wager()) + ' total bet';
+    $('hands').textContent = state.history.length;
+    $('wins').textContent = state.history.filter(h => profit(h)>0).length;
+    $('losses').textContent = state.history.filter(h => profit(h)<0).length;
+    $('pushes').textContent = state.history.filter(h => h.result==='push').length;
+    $('undo').disabled = !state.history.length;
+    $('empty').hidden = !!state.history.length;
+    $('history').replaceChildren();
+    state.history.slice(-10).reverse().forEach((h,i) => {
+      const row = document.createElement('li');
+      const cells = [
+        ['hand-number','#' + (state.history.length-i)],
+        ['hand-description',labels[h.result]],
+        ['hand-bet',money(h.bet) + ' bet'],
+        ['hand-profit ' + (profit(h)>0 ? 'positive' : profit(h)<0 ? 'negative' : ''),signed(profit(h))]
+      ];
+      for (const [className,text] of cells) {
+        const cell = document.createElement('span'); cell.className=className; cell.textContent=text;
+        if (className === 'hand-description' && (h.split || h.doubled)) {
+          const detail=document.createElement('small');
+          detail.textContent=[h.split ? 'Split hand ' + h.split : '',h.doubled ? 'Doubled' : ''].filter(Boolean).join(' · ');
+          cell.append(detail);
+        }
+        row.append(cell);
+      }
+      $('history').append(row);
+    });
+  }
+  function updateSettings() {
+    const buyin = readAmount('buyin'), bet = readAmount('bet');
+    if (buyin === null || bet === null) { message('Enter a valid buy-in and bet of at least $0.01 (up to $1,000,000).',true); return false; }
+    let balance=buyin;
+    if (state.history.some(h => (balance+=profit(h))<0)) { message('The buy-in must cover your recorded losses, including earlier hands.',true); return false; }
+    state.buyin=buyin; state.bet=bet; save(); render(); return true;
+  }
+  function canAfford(amount) {
+    if (amount > state.buyin + net()) { message('This round needs ' + money(amount) + '. Lower the bet or remove a double/split.',true); return false; }
+    return true;
+  }
+  function record(hands) {
+    const round=state.history.length+1;
+    state.history.push(...hands.map(h => ({ ...h,round })));
+    state.draft=freshDraft(); save(); render();
+    message((hands.length>1 ? 'Split round' : labels[hands[0].result]) + ' recorded: ' + signed(hands.reduce((sum,h) => sum+profit(h),0)) + '.');
+  }
+  for (const id of ['buyin','bet']) $(id).addEventListener('change',() => { if (updateSettings()) message('Amounts updated. Previous hands keep their original bets.'); });
+  function toggleDouble(i) {
+    if (!updateSettings()) return;
+    if (!state.draft.doubled[i] && !canAfford(wager()+state.bet)) return;
+    state.draft.doubled[i]=!state.draft.doubled[i]; save(); render();
+    message(state.draft.doubled[i] ? 'Double down selected. Record the result when the hand ends.' : 'Double down removed.');
+  }
+  $('double').addEventListener('click',() => toggleDouble(0));
+  for (let i=0; i<2; i++) {
+    $('double-' + (i+1)).addEventListener('click',() => toggleDouble(i));
+    $('result-' + (i+1)).addEventListener('change',event => { state.draft.results[i]=event.target.value; save(); });
+  }
+  $('split').addEventListener('click',() => {
+    if (!updateSettings()) return;
+    const split=!state.draft.split;
+    if (split && !canAfford(state.bet*2)) return;
+    state.draft={ ...freshDraft(),split }; save(); render();
+    message(split ? 'Two hands, each at your base bet. Choose each result; double either hand if needed.' : 'Split cancelled. Back to one hand.');
+  });
+  for (const result of Object.keys(labels)) $(result).addEventListener('click',() => {
+    if (state.draft.split || (state.draft.doubled[0] && result.includes('blackjack'))) return;
+    if (!updateSettings() || !canAfford(wager())) return;
+    record([{ result,bet:handBet(0),doubled:state.draft.doubled[0] }]);
+  });
+  $('record-split').addEventListener('click',() => {
+    if (!state.draft.split || !updateSettings()) return;
+    if (state.draft.results.some(x => !x)) { message('Choose a result for both split hands first.',true); return; }
+    if (!canAfford(wager())) return;
+    record(state.draft.results.map((result,i) => ({ result,bet:handBet(i),doubled:state.draft.doubled[i],split:i+1 })));
+  });
+  $('undo').addEventListener('click',() => {
+    if (!state.history.length) return;
+    const last=state.history.pop();
+    // Old sessions have no round ID; each original hand is its own round.
+    if (last.round !== undefined) while (state.history.length && state.history.at(-1).round === last.round) state.history.pop();
+    save(); render(); message('Last round removed.');
+  });
+  $('reset').addEventListener('click',() => {
+    if ((state.history.length || state.draft.split || state.draft.doubled.some(Boolean)) && !confirm('Start a new session? This clears your hand history and restores the $100 buy-in and $1 bet.')) return;
+    state=fresh(); $('buyin').value='100.00'; $('bet').value='1.00'; save(); render(); message('New session. Ready for your first hand.');
+  });
+  $('buyin').value=(state.buyin/100).toFixed(2); $('bet').value=(state.bet/100).toFixed(2);
+  render(); if (state.history.length || state.draft.split || state.draft.doubled.some(Boolean)) message('Your saved session is ready.');
+})();
+</script>
+<script>
+/* Finite single-deck engine. All money is integer cents. No DOM dependencies. */
+class BlackjackEngine {
+  static ranks = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+  static suits = ['♠','♥','♦','♣'];
+  static rank(id) { return id % 13; }
+  static value(id) { return Math.min(BlackjackEngine.rank(id) + 1, 10); }
+  static tag(id) { const v=this.value(id); return v>=2 && v<=6 ? 1 : v===1 || v===10 ? -1 : 0; }
+  static score(cards) {
+    let total=cards.reduce((sum,c)=>sum+this.value(c),0);
+    const soft=cards.some(c=>this.value(c)===1) && total+10<=21;
+    return { total:total+(soft?10:0),soft };
+  }
+  static natural(hand) { return !hand.split && hand.cards.length===2 && this.score(hand.cards).total===21; }
+  static money(n) { return Number.isSafeInteger(n) && n>0 && n<=100000000; }
+  constructor(buyin=10000, random=Math.random) {
+    if (!BlackjackEngine.money(buyin)) throw Error('Enter a valid starting bankroll.');
+    this.random=random;
+    this.s={version:1,buyin,cash:buyin,deck:[],seen:[],dealer:[],revealed:true,hands:[],active:0,phase:'ready',rounds:[],shoe:0,notice:''};
+    this.shuffle();
+  }
+  static restore(data) {
+    const s=JSON.parse(JSON.stringify(data));
+    const cards=a=>Array.isArray(a) && a.every(c=>Number.isInteger(c)&&c>=0&&c<52) && new Set(a).size===a.length;
+    if (!s || s.version!==1 || !this.money(s.buyin) || !Number.isSafeInteger(s.cash) || s.cash<0 || !['ready','playing','settled'].includes(s.phase) || !cards(s.deck) || !cards(s.seen) || !cards(s.dealer) || s.deck.some(c=>s.seen.includes(c)) || !Array.isArray(s.hands) || s.hands.length>4 || !s.hands.every(h=>cards(h.cards)&&Number.isSafeInteger(h.bet)&&h.bet>0&&h.bet<=200000000&&[1,2].includes(h.mult)) || !Array.isArray(s.rounds) || !s.rounds.every(r=>Number.isFinite(r.tc)&&Number.isSafeInteger(r.profit)&&Number.isSafeInteger(r.flatProfit))) throw Error('Saved simulation is invalid.');
+    const onTable=s.dealer.concat(s.hands.flatMap(h=>h.cards));
+    if (new Set(onTable).size!==onTable.length || onTable.some(c=>s.deck.includes(c)) || (s.phase==='playing' && (!s.hands[s.active] || !this.money(s.baseBet) || !this.money(s.unit)))) throw Error('Saved cards are invalid.');
+    const e=new this(s.buyin); e.s=s; return e;
+  }
+  get playing() { return this.s.phase==='playing'; }
+  get running() { return this.s.seen.reduce((sum,c)=>sum+BlackjackEngine.tag(c),0); }
+  get trueCount() { return this.s.deck.length ? this.running/(this.s.deck.length/52) : 0; }
+  get needsShuffle() { return this.s.deck.length<=13; }
+  get committed() { return this.playing ? this.s.hands.reduce((sum,h)=>sum+h.bet,0) : 0; }
+  get profit() { return this.s.cash+this.committed-this.s.buyin; }
+  get hand() { return this.s.hands[this.s.active]; }
+  get canDouble() { return this.playing && this.hand.cards.length===2 && !this.hand.aceSplit && this.s.cash>=this.hand.bet; }
+  get canSplit() { return this.playing && this.hand.cards.length===2 && !this.hand.aceSplit && this.s.hands.length<4 && BlackjackEngine.value(this.hand.cards[0])===BlackjackEngine.value(this.hand.cards[1]) && this.s.cash>=this.hand.bet; }
+  shuffle() {
+    if (this.playing) throw Error('Finish the current round before shuffling.');
+    const deck=Array.from({length:52},(_,i)=>i);
+    for (let i=51;i>0;i--) { const j=Math.floor(this.random()*(i+1)); [deck[i],deck[j]]=[deck[j],deck[i]]; }
+    Object.assign(this.s,{deck,seen:[],dealer:[],revealed:true,hands:[],active:0,phase:'ready',shoe:this.s.shoe+1,notice:'Fresh 52-card deck. Running count reset to 0.'});
+  }
+  expose(card) { if (!this.s.seen.includes(card)) this.s.seen.push(card); }
+  draw(faceUp=true) {
+    if (!this.s.deck.length) throw Error('DECK_EMPTY');
+    const card=this.s.deck.pop(); if(faceUp)this.expose(card); return card;
+  }
+  reveal() { this.s.revealed=true; this.s.dealer.forEach(c=>this.expose(c)); }
+  makeHand(cards,bet,split=false,aceSplit=false) { return {cards,bet,mult:1,split,aceSplit,done:false,outcome:'',profit:0}; }
+  deal(bet,unit) {
+    if (this.playing) throw Error('Finish this round first.');
+    if (this.needsShuffle) throw Error('Cut card reached. Shuffle before placing the next bet.');
+    if (!BlackjackEngine.money(bet) || !BlackjackEngine.money(unit)) throw Error('Enter a valid bet and base unit.');
+    if (bet>this.s.cash) throw Error('Bet exceeds your available bankroll. Lower the bet or start a new simulation.');
+    Object.assign(this.s,{baseBet:bet,unit,tcAtDeal:this.trueCount,rcAtDeal:this.running,phase:'playing',active:0,dealer:[],hands:[],revealed:false});
+    this.s.cash-=bet;
+    const player=[this.draw()]; this.s.dealer.push(this.draw()); player.push(this.draw()); this.s.dealer.push(this.draw(false));
+    this.s.hands=[this.makeHand(player,bet)];
+    if (BlackjackEngine.natural(this.hand) || BlackjackEngine.score(this.s.dealer).total===21) this.settle();
+    else this.s.notice='Your move. The dealer’s hole card is not counted yet.';
+  }
+  action(action) {
+    if (!this.playing) throw Error('Deal a round first.');
+    try {
+      if (action==='hit') {
+        this.hand.cards.push(this.draw());
+        if (BlackjackEngine.score(this.hand.cards).total>=21) { this.hand.done=true; this.advance(); }
+      } else if (action==='stand') { this.hand.done=true; this.advance(); }
+      else if (action==='double') {
+        if (!this.canDouble) throw Error('Double needs a two-card hand and enough bankroll for another bet.');
+        this.s.cash-=this.hand.bet; this.hand.bet*=2; this.hand.mult=2;
+        this.hand.cards.push(this.draw()); this.hand.done=true; this.advance();
+      } else if (action==='split') {
+        if (!this.canSplit) throw Error('Split needs a pair of equal-value cards, an extra bet, and fewer than four hands.');
+        const h=this.hand, aces=BlackjackEngine.value(h.cards[0])===1;
+        this.s.cash-=h.bet;
+        const left=this.makeHand([h.cards[0]],h.bet,true,aces), right=this.makeHand([h.cards[1]],h.bet,true,aces);
+        this.s.hands.splice(this.s.active,1,left,right);
+        // Deal only to the active hand; future split cards are not exposed early.
+        this.prepareHand();
+      } else throw Error('Unknown action.');
+    } catch (error) {
+      if (error.message!=='DECK_EMPTY') throw error;
+      this.settle(true);
+    }
+    if (this.playing) this.s.notice='Playing hand '+(this.s.active+1)+' of '+this.s.hands.length+'.';
+  }
+  prepareHand() {
+    if (this.hand.cards.length===1) this.hand.cards.push(this.draw());
+    if (this.hand.aceSplit || BlackjackEngine.score(this.hand.cards).total===21) { this.hand.done=true; this.advance(); }
+  }
+  advance() {
+    const next=this.s.hands.findIndex(h=>!h.done);
+    if (next>=0) { this.s.active=next; this.prepareHand(); return; }
+    this.reveal();
+    if (this.s.hands.some(h=>BlackjackEngine.score(h.cards).total<=21)) {
+      while(BlackjackEngine.score(this.s.dealer).total<17) this.s.dealer.push(this.draw());
+    }
+    this.settle();
+  }
+  settle(voided=false) {
+    this.reveal();
+    const dealer=BlackjackEngine.score(this.s.dealer).total, dealerNatural=this.s.dealer.length===2 && dealer===21;
+    let profit=0,flatProfit=0;
+    for(const h of this.s.hands) {
+      const total=BlackjackEngine.score(h.cards).total, natural=BlackjackEngine.natural(h);
+      let factor;
+      if(voided) { factor=0; h.outcome='Void'; }
+      else if(total>21) { factor=-1; h.outcome='Bust'; }
+      else if(dealerNatural) { factor=natural?0:-1; h.outcome=natural?'Blackjack push':'Dealer blackjack'; }
+      else if(natural) { factor=1.5; h.outcome='Blackjack'; }
+      else if(dealer>21 || total>dealer) { factor=1; h.outcome=dealer>21?'Dealer bust':'Win'; }
+      else if(total===dealer) { factor=0; h.outcome='Push'; }
+      else { factor=-1; h.outcome='Loss'; }
+      h.profit=Math.round(h.bet*factor); h.done=true;
+      profit+=h.profit; flatProfit+=Math.round(this.s.unit*h.mult*factor);
+      this.s.cash+=h.bet+h.profit;
+    }
+    this.s.rounds.push({number:this.s.rounds.length+1,shoe:this.s.shoe,tc:this.s.tcAtDeal,rc:this.s.rcAtDeal,baseBet:this.s.baseBet,unit:this.s.unit,profit,flatProfit,results:this.s.hands.map(h=>h.outcome+(h.mult===2?' (double)':'')),voided});
+    this.s.phase='settled';
+    this.s.notice=voided?'Deck exhausted mid-round: all bets refunded. Shuffle to continue.':'Round complete. '+(this.needsShuffle?'Cut card reached: shuffle before the next bet.':'Place your next bet or shuffle.');
+  }
+  visibleState() {
+    const name=c=>BlackjackEngine.ranks[c%13]+BlackjackEngine.suits[Math.floor(c/13)];
+    return {phase:this.s.phase,bankrollCents:this.s.cash,atRiskCents:this.committed,profitCents:this.profit,runningCount:this.running,trueCount:this.trueCount,cardsLeft:this.s.deck.length,exposed:this.s.seen.length,needsShuffle:this.needsShuffle,activeHand:this.s.active+1,dealer:this.s.dealer.map((c,i)=>i===1&&!this.s.revealed?'hidden':name(c)),hands:this.s.hands.map(h=>({cards:h.cards.map(name),...BlackjackEngine.score(h.cards),betCents:h.bet,done:h.done,outcome:h.outcome})),canDouble:this.canDouble,canSplit:this.canSplit,rounds:this.s.rounds.length};
+  }
+}
+if (typeof module!=='undefined' && module.exports) module.exports=BlackjackEngine;
+
+/* Total-dependent basic strategy: 1 deck, S17, American peek, DAS, no surrender.
+   Reference: https://wizardofodds.com/games/blackjack/strategy/1-deck/
+   Reads only the player's hand, dealer upcard, and available actions. No deck or hole-card access. */
+const StrategyEngine=typeof BlackjackEngine!=='undefined'?BlackjackEngine:require('./engine.js');
+class BlackjackStrategy {
+  static labels={hit:'Hit',stand:'Stand',double:'Double down',split:'Split'};
+  static totalPlay(total,soft,dealer) {
+    if(soft) {
+      if(total>=20)return 'S';
+      if(total===19)return dealer===6?'Ds':'S';
+      if(total===18)return dealer>=3&&dealer<=6?'Ds':dealer===9||dealer===10?'H':'S';
+      if(total===17)return dealer>=2&&dealer<=6?'Dh':'H';
+      if(total>=13&&total<=16)return dealer>=4&&dealer<=6?'Dh':'H';
+      // Unsplit A,A when splitting is unavailable.
+      return dealer===5||dealer===6?'Dh':'H';
+    }
+    if(total>=17)return 'S';
+    if(total>=13)return dealer>=2&&dealer<=6?'S':'H';
+    if(total===12)return dealer>=4&&dealer<=6?'S':'H';
+    if(total===11)return 'Dh';
+    if(total===10)return dealer>=2&&dealer<=9?'Dh':'H';
+    if(total===9)return dealer>=2&&dealer<=6?'Dh':'H';
+    if(total===8)return dealer===5||dealer===6?'Dh':'H';
+    return 'H';
+  }
+  static pairPlay(value,dealer) {
+    if(value===1||value===8)return 'P';
+    if(value===10)return 'S';
+    if(value===9)return [2,3,4,5,6,8,9].includes(dealer)?'P':'S';
+    if(value===7)return dealer>=2&&dealer<=8?'P':dealer===10?'S':'H';
+    if(value===6)return dealer>=2&&dealer<=7?'P':'H';
+    if(value===4)return dealer>=4&&dealer<=6?'P':'H';
+    if(value===3)return dealer>=2&&dealer<=8?'P':'H';
+    if(value===2)return dealer>=2&&dealer<=7?'P':'H';
+    return this.totalPlay(10,false,dealer); // Fives are played as hard 10.
+  }
+  static recommend({cards,dealerUpcard,canDouble,canSplit,doubleReason='',splitReason=''}) {
+    const {total,soft}=StrategyEngine.score(cards), dealer=StrategyEngine.value(dealerUpcard);
+    if(cards.length<2 || total>=21)return null;
+    const pair=cards.length===2&&StrategyEngine.value(cards[0])===StrategyEngine.value(cards[1]);
+    const value=StrategyEngine.value(cards[0]), rank=value===1?'aces':value===10?'tens':String(value)+'s';
+    const hand=pair?'Pair of '+rank:(soft?'Soft ':'Hard ')+total;
+    const up=dealer===1?'A':String(dealer);
+    let code=pair?this.pairPlay(value,dealer):this.totalPlay(total,soft,dealer), fallback='';
+    const preferred=code==='P'?'split':code.startsWith('D')?'double':code==='S'?'stand':'hit';
+    if(code==='P'&&!canSplit) {
+      code=this.totalPlay(total,soft,dealer);
+      fallback='Split is preferred, but unavailable'+(splitReason?' ('+splitReason+')':'')+'. Play the '+(soft?'soft ':'hard ')+total+' instead. ';
+    }
+    if(code.startsWith('D')&&!canDouble) {
+      fallback+='Double is unavailable'+(doubleReason?' ('+doubleReason+')':'')+'; '+(code==='Ds'?'stand':'hit')+' instead. ';
+      code=code==='Ds'?'S':'H';
+    }
+    const action=code==='P'?'split':code.startsWith('D')?'double':code==='S'?'stand':'hit';
+    let reason=action==='split'?'Play the pair as separate hands.':action==='double'?'Double the bet and take exactly one more card.':action==='stand'?'Keep this total; do not draw another card.':'Take another card.';
+    if(pair&&value===7&&dealer===10&&!fallback)reason='Single-deck exception: stand on 7,7 against a dealer 10 when surrender is unavailable.';
+    return {action,label:this.labels[action],preferred,hand,dealer:up,explanation:hand+' against dealer '+up+'. '+(fallback||reason).trim(),basis:'Single-deck basic strategy; no count or deck-composition deviations.'};
+  }
+  static forGame(game) {
+    if(!game.playing)return null;
+    return this.recommend({cards:game.hand.cards,dealerUpcard:game.s.dealer[0],canDouble:game.canDouble,canSplit:game.canSplit,
+      doubleReason:game.hand.cards.length!==2?'only the first two cards can double':game.s.cash<game.hand.bet?'not enough available bankroll':'table rule',
+      splitReason:game.s.hands.length>=4?'four-hand limit reached':game.s.cash<game.hand.bet?'not enough available bankroll':'table rule'});
+  }
+}
+if(typeof module!=='undefined'&&module.exports)module.exports=BlackjackStrategy;
+
+(() => {
+  'use strict';
+  const $=id=>document.getElementById(id), KEY='blackjack-simulator-v1';
+  const defaults=()=>({mode:'ramp',unit:100,manual:100,ramp:[1,1,2,4,8],buyin:10000});
+  const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n/100);
+  const signed=n=>(n>0?'+':n<0?'−':'')+money(Math.abs(n));
+  const count=(n,digits=0)=>(n>0?'+':'')+n.toFixed(digits);
+  let game=new BlackjackEngine(), prefs=defaults(), view='sim';
+  try {
+    const saved=JSON.parse(localStorage.getItem(KEY));
+    if(saved) {
+      game=BlackjackEngine.restore(saved.game);
+      const p=saved.prefs;
+      if(p && ['ramp','flat','manual'].includes(p.mode) && [p.unit,p.manual,p.buyin].every(BlackjackEngine.money) && Array.isArray(p.ramp) && p.ramp.length===5 && p.ramp.every(n=>Number.isInteger(n)&&n>=1&&n<=100)) prefs=p;
+    }
+    view=localStorage.getItem('blackjack-view')==='manual'?'manual':'sim';
+  } catch { $('s-save-status').textContent='Could not restore the simulation. A fresh deck is ready; your manual tracker is separate.'; }
+  function save() {
+    try { localStorage.setItem(KEY,JSON.stringify({game:game.s,prefs})); }
+    catch { $('s-save-status').textContent='Browser saving is unavailable. Keep this tab open to retain the simulation.'; }
+  }
+  function status(text,error=false) { $('s-message').textContent=text; $('s-message').classList.toggle('error',error); }
+  function readMoney(id) {
+    const el=$(id), value=Math.round(el.valueAsNumber*100);
+    if(!el.validity.valid || !BlackjackEngine.money(value)) throw Error('Enter dollar amounts from $0.01 to $1,000,000, with at most two decimal places.');
+    return value;
+  }
+  function settings() {
+    const ramp=Array.from({length:5},(_,i)=>{
+      const input=$('s-ramp-'+i), n=input.valueAsNumber;
+      if(!input.validity.valid || !Number.isInteger(n) || n<1 || n>100) throw Error('Each ramp step must be a whole number from 1 to 100 units.');
+      return n;
+    });
+    prefs={mode:$('s-mode').value,unit:readMoney('s-unit'),manual:readMoney('s-manual-bet'),ramp,buyin:readMoney('s-buyin')};
+    return prefs;
+  }
+  const bucket=()=>Math.min(4,Math.max(0,Math.floor(game.trueCount)));
+  const nextBet=()=>prefs.mode==='flat'?prefs.unit:prefs.mode==='manual'?prefs.manual:prefs.unit*prefs.ramp[bucket()];
+  function fillSettings() {
+    $('s-mode').value=prefs.mode;
+    for(const [id,key] of [['s-unit','unit'],['s-manual-bet','manual'],['s-buyin','buyin']]) $(id).value=(prefs[key]/100).toFixed(2);
+    prefs.ramp.forEach((n,i)=>$('s-ramp-'+i).value=n);
+  }
+  function changeView(next) {
+    view=next; $('sim-panel').hidden=view!=='sim'; $('manual-panel').hidden=view!=='manual';
+    $('sim-tab').setAttribute('aria-pressed',String(view==='sim')); $('manual-tab').setAttribute('aria-pressed',String(view==='manual'));
+    $('reset').hidden=view!=='manual'; $('s-reset').hidden=view!=='sim';
+    try { localStorage.setItem('blackjack-view',view); } catch {}
+    if(view==='sim') drawChart();
+  }
+  function color(el,n) { el.classList.toggle('positive',n>0); el.classList.toggle('negative',n<0); }
+  function cardNode(id,hidden=false) {
+    const el=document.createElement('div'); el.className='s-card'; el.setAttribute('role','img');
+    if(hidden) { el.classList.add('s-back'); el.textContent='♠'; el.setAttribute('aria-label','Hidden dealer card'); return el; }
+    const rank=BlackjackEngine.ranks[id%13], suit=BlackjackEngine.suits[Math.floor(id/13)], tag=BlackjackEngine.tag(id);
+    if(suit==='♥'||suit==='♦')el.classList.add('s-red');
+    el.setAttribute('aria-label',rank+' '+suit+', Hi-Lo '+count(tag));
+    for(const [className,text] of [['',rank],['s-card-suit',suit],['s-card-tag',count(tag)]]) { const span=document.createElement('span');span.className=className;span.textContent=text;el.append(span); }
+    return el;
+  }
+  function scoreText(cards) { const score=BlackjackEngine.score(cards); return (score.soft?'Soft ':'')+score.total+(score.total>21?' · bust':''); }
+  function renderTable() {
+    const s=game.s; $('s-dealer-cards').replaceChildren(); $('s-player-hands').replaceChildren();
+    if(!s.dealer.length) {
+      const empty=document.createElement('span');empty.className='s-placeholder';empty.textContent='One deck. Fifty-two cards. Your move.';$('s-dealer-cards').append(empty);
+      $('s-dealer-total').textContent='Waiting to deal';
+      return;
+    }
+    s.dealer.forEach((c,i)=>$('s-dealer-cards').append(cardNode(c,i===1&&!s.revealed)));
+    $('s-dealer-total').textContent=s.revealed?scoreText(s.dealer):BlackjackEngine.ranks[s.dealer[0]%13]+' showing · hole card hidden';
+    s.hands.forEach((hand,i)=>{
+      const container=document.createElement('div'); container.className='s-player-hand'+(game.playing&&i===s.active?' s-active':'');
+      const heading=document.createElement('div');heading.className='s-table-heading';
+      const name=document.createElement('span');name.textContent=(s.hands.length===1?'Your hand':'Your hand '+(i+1))+' · '+money(hand.bet)+(hand.mult===2?' · doubled':'');
+      const total=document.createElement('strong');total.textContent=hand.cards.length===1?'Waiting for second card':scoreText(hand.cards);
+      heading.append(name,total);container.append(heading);
+      const cards=document.createElement('div');cards.className='s-cards';hand.cards.forEach(c=>cards.append(cardNode(c)));container.append(cards);
+      if(hand.outcome) { const result=document.createElement('p');result.className='s-hand-result';result.textContent=hand.outcome+' · '+signed(hand.profit);container.append(result); }
+      $('s-player-hands').append(container);
+    });
+  }
+  function render() {
+    const s=game.s, playing=game.playing, flat=s.rounds.reduce((n,r)=>n+r.flatProfit,0);
+    const advice=BlackjackStrategy.forGame(game);
+    $('s-advice-action').textContent=advice?advice.label:playing?'No move needed':s.phase==='settled'?'Round complete':'Deal to see your move';
+    $('s-advice-why').textContent=advice?advice.explanation:playing?'This hand is ready to settle.':s.phase==='settled'?'Deal the next round for a new recommendation.':'A recommendation will appear for your active hand.';
+    for(const action of ['hit','stand','double','split']) {
+      const button=$('s-'+action);button.classList.toggle('s-recommended',advice?.action===action);
+      if(advice?.action===action)button.setAttribute('aria-describedby','s-advice-why');else button.removeAttribute('aria-describedby');
+    }
+    $('s-cash').textContent=money(s.cash); $('s-risk').textContent=playing?money(game.committed)+' in play':'No bet in play';
+    $('s-profit').textContent=signed(game.profit);color($('s-profit'),game.profit);
+    $('s-rounds').textContent=s.rounds.length+' '+(s.rounds.length===1?'round':'rounds')+' played';
+    $('s-running').textContent=count(game.running); color($('s-running'),game.running);
+    $('s-true').textContent=s.deck.length?count(game.trueCount,2):'—'; color($('s-true'),game.trueCount);
+    $('s-left').textContent=s.deck.length+' / 52';
+    $('s-count-note').textContent=s.seen.length+' exposed · '+(s.deck.length/52).toFixed(2)+' decks left · '+(game.needsShuffle?'Cut card reached':'Shuffle after the 75% cut card');
+    $('s-shuffle').disabled=playing;
+    $('s-deal').disabled=playing || game.needsShuffle || nextBet()>s.cash || !BlackjackEngine.money(nextBet());
+    $('s-deal').textContent=playing?'Round in play':game.needsShuffle?'Shuffle to deal':'Deal · '+money(nextBet());
+    $('s-hit').disabled=!playing; $('s-stand').disabled=!playing; $('s-double').disabled=!game.canDouble; $('s-split').disabled=!game.canSplit;
+    $('s-double').title=playing&&!game.canDouble?'Requires two cards and another bet available.':'';
+    $('s-split').title=playing&&!game.canSplit?'Requires equal-value cards and another bet available; maximum four hands.':'';
+    $('s-bet-label').textContent=playing?'Opening bet in play':'Next opening bet';
+    $('s-next-bet').textContent=money(playing?s.baseBet:nextBet());
+    $('s-bet-explanation').textContent=playing?'Locked before the deal at TC '+count(s.tcAtDeal,2)+': '+money(s.baseBet)+'. Splits and doubles add to that bet.':prefs.mode==='ramp'?'TC '+count(game.trueCount,2)+' → '+prefs.ramp[bucket()]+' '+(prefs.ramp[bucket()]===1?'unit':'units')+' × '+money(prefs.unit)+' = '+money(nextBet())+'.':prefs.mode==='flat'?'Flat bet: 1 base unit every round, regardless of count.':'Your chosen opening bet. The flat comparison still uses '+money(prefs.unit)+' per base unit.';
+    $('s-manual-wrap').hidden=prefs.mode!=='manual';
+    for(const el of document.querySelectorAll('#s-ramp input,#s-mode,#s-unit,#s-manual-bet'))el.disabled=playing;
+    prefs.ramp.forEach((_,i)=>$('s-ramp-'+i).parentElement.classList.toggle('s-current-bucket',!playing&&prefs.mode==='ramp'&&i===bucket()));
+    $('s-equation').textContent=s.deck.length?'True count = '+count(game.running)+' ÷ ('+s.deck.length+' / 52) = '+count(game.trueCount,2)+'. Ramp bucket: '+Math.floor(game.trueCount)+'.':'No cards remain. Shuffle to reset the count.';
+    $('s-composition').replaceChildren();
+    BlackjackEngine.ranks.forEach((rank,i)=>{
+      const left=4-s.seen.filter(c=>c%13===i).length, node=document.createElement('div');
+      const title=document.createElement('strong'),value=document.createElement('span');title.textContent=rank;value.textContent=left+' left';node.append(title,value);$('s-composition').append(node);
+    });
+    $('s-actual-net').textContent=signed(game.profit);$('s-flat-net').textContent=signed(flat);$('s-difference').textContent=signed(game.profit-flat);
+    for(const [id,value] of [['s-actual-net',game.profit],['s-flat-net',flat],['s-difference',game.profit-flat]])color($(id),value);
+    $('s-history').replaceChildren();
+    s.rounds.slice(-12).reverse().forEach(r=>{
+      const row=document.createElement('tr');
+      [r.number,count(r.tc,2),money(r.baseBet),r.results.join(' / '),signed(r.profit)].forEach((text,i)=>{const cell=document.createElement('td');cell.textContent=text;if(i===4)color(cell,r.profit);row.append(cell);});
+      $('s-history').append(row);
+    });
+    $('s-empty').hidden=!!s.rounds.length;
+    renderTable();drawChart();status(s.notice);
+    if(!playing&&!game.needsShuffle&&nextBet()>s.cash)status('Next bet exceeds your bankroll. Lower the unit, adjust the ramp, or choose a manual bet.',true);
+  }
+  function drawChart() {
+    if(view!=='sim')return;
+    const canvas=$('s-chart'),w=canvas.clientWidth||600,h=170,dpr=window.devicePixelRatio||1;
+    canvas.width=Math.round(w*dpr);canvas.height=h*dpr;
+    const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
+    const actual=[0],flat=[0];
+    game.s.rounds.forEach(r=>{actual.push(actual.at(-1)+r.profit);flat.push(flat.at(-1)+r.flatProfit);});
+    let low=0,high=0;for(const n of actual.concat(flat)){low=Math.min(low,n);high=Math.max(high,n);}
+    const pad=Math.max(100,(high-low)*.15);low-=pad;high+=pad;
+    const left=58,right=w-12,top=12,bottom=h-28;
+    const x=i=>left+i/Math.max(1,actual.length-1)*(right-left), y=n=>bottom-(n-low)/(high-low)*(bottom-top);
+    ctx.font='11px sans-serif';ctx.textAlign='right';
+    for(const n of [high,0,low]){ctx.strokeStyle='#dde0d5';ctx.beginPath();ctx.moveTo(left,y(n));ctx.lineTo(right,y(n));ctx.stroke();ctx.fillStyle='#626a62';ctx.fillText(money(n),left-7,y(n)+4);}
+    for(const [series,color,dash] of [[flat,'#b48329',[4,3]],[actual,'#236346',[]]]) {
+      ctx.strokeStyle=color;ctx.lineWidth=2;ctx.setLineDash(dash);ctx.beginPath();series.forEach((n,i)=>i?ctx.lineTo(x(i),y(n)):ctx.moveTo(x(i),y(n)));ctx.stroke();
+      ctx.setLineDash([]);ctx.fillStyle=color;ctx.beginPath();ctx.arc(x(series.length-1),y(series.at(-1)),3,0,Math.PI*2);ctx.fill();
+    }
+    ctx.fillStyle='#626a62';ctx.textAlign='left';ctx.fillText('Start',left,h-8);ctx.textAlign='right';ctx.fillText('Round '+game.s.rounds.length,right,h-8);
+    canvas.setAttribute('aria-label','Cumulative profit after '+game.s.rounds.length+' rounds. Your bets: '+signed(game.profit)+'. Flat base unit: '+signed(flat.at(-1))+'.');
+  }
+  function run(fn) { try {fn();save();render();}catch(error){status(error.message,true);} }
+  $('s-deal').addEventListener('click',()=>run(()=>{settings();game.deal(nextBet(),prefs.unit);}));
+  for(const action of ['hit','stand','double','split'])$('s-'+action).addEventListener('click',()=>run(()=>game.action(action)));
+  $('s-shuffle').addEventListener('click',()=>run(()=>{settings();game.shuffle();}));
+  $('s-reset').addEventListener('click',()=>run(()=>{
+    settings();
+    if((game.s.rounds.length||game.playing) && !confirm('Start a new simulation with '+money(prefs.buyin)+'? This clears simulated results, returns to a full deck, and resets the count. Your manual tracker is unchanged.'))return;
+    game=new BlackjackEngine(prefs.buyin);
+  }));
+  for(const el of document.querySelectorAll('#s-ramp input,#s-mode,#s-unit,#s-manual-bet,#s-buyin'))el.addEventListener('change',()=>{
+    try {settings();save();render();}catch(error){$('s-deal').disabled=true;$('s-next-bet').textContent='Invalid input';status(error.message,true);}
+  });
+  $('sim-tab').addEventListener('click',()=>changeView('sim'));$('manual-tab').addEventListener('click',()=>changeView('manual'));
+  window.render_game_to_text=()=>JSON.stringify({view,...game.visibleState(),recommendation:BlackjackStrategy.forGame(game),betMode:prefs.mode,nextBetCents:nextBet(),flatProfitCents:game.s.rounds.reduce((n,r)=>n+r.flatProfit,0),coordinates:'DOM layout; chart origin top-left, x increases right, y increases down.'});
+  window.advanceTime=()=>{}; // Turn-based game; no time-dependent simulation state.
+  new ResizeObserver(drawChart).observe($('s-chart'));
+  fillSettings();changeView(view);render();
+})();
+
+</script>
+</body>
+</html>
