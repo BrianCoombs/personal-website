@@ -12,7 +12,7 @@ export default function TermsAndConditionsPage() {
     <article className="container py-24 sm:py-32">
       <div className="mx-auto max-w-3xl">
         <header className="mb-8">
-          <h1 className="text-4xl text-foreground sm:text-5xl mb-4">
+          <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl mb-4">
             Terms and Conditions
           </h1>
           <p className="text-sm text-muted-foreground">
@@ -20,7 +20,7 @@ export default function TermsAndConditionsPage() {
           </p>
         </header>
 
-        <div className="prose prose-lg dark:prose-invert max-w-none prose-headings:text-foreground prose-h2:text-2xl prose-h2:mt-8 prose-h2:mb-4 prose-p:text-muted-foreground prose-ul:list-disc prose-ul:pl-6 prose-li:my-1 prose-li:text-muted-foreground prose-p:my-4 prose-a:text-primary prose-a:underline prose-strong:font-semibold prose-strong:text-foreground">
+        <div className="prose prose-lg dark:prose-invert max-w-none prose-headings:font-bold prose-headings:text-foreground prose-h2:text-2xl prose-h2:mt-8 prose-h2:mb-4 prose-p:text-muted-foreground prose-ul:list-disc prose-ul:pl-6 prose-li:my-1 prose-li:text-muted-foreground prose-p:my-4 prose-a:text-primary prose-a:underline prose-strong:font-semibold prose-strong:text-foreground">
           <p>
             These Terms and Conditions (&quot;Terms&quot;) govern your use of
             bcoombs.com and any SMS/text messaging communications with Brian

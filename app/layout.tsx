@@ -1,17 +1,13 @@
 import type { Metadata } from "next";
-import { Bowlby_One, Bungee, Familjen_Grotesk, Press_Start_2P } from "next/font/google";
+import { Geist } from "next/font/google";
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/footer";
 import "./globals.css";
 
-const body = Familjen_Grotesk({ variable: "--font-body", subsets: ["latin"] });
-const display = Bowlby_One({ variable: "--font-heading", weight: "400", subsets: ["latin"] });
-// The lettering PickFlick and Sushi Ledger use on their own pages
-const store = Bungee({ variable: "--font-store", weight: "400", subsets: ["latin"], preload: false });
-const pixel = Press_Start_2P({ variable: "--font-pixel", weight: "400", subsets: ["latin"], preload: false });
+const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 
-// Saved choice first, then the device's setting
-const themeScript = `try{var t=localStorage.getItem("theme");document.documentElement.classList.toggle("dark",t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches)}catch(e){}`;
+// Dark unless the visitor picked light; set before the first paint
+const themeScript = `try{if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")}catch(e){}`;
 
 export const metadata: Metadata = {
   title: "Brian Coombs - AI Engineer",
@@ -52,11 +48,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${body.variable} ${display.variable} ${store.variable} ${pixel.variable}`}
-      suppressHydrationWarning
-    >
+    <html lang="en" className={`dark ${geistSans.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

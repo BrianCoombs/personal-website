@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 // The game is one self-contained HTML file (content/blackjack.html, built in
 // BrianCoombs/blackjack). This adds the link home; the file itself stays untouched.
 export function withHomeLink(html: string) {
-  const link = `<nav aria-label="Site" style="max-width:920px;margin:0 auto;padding:16px 24px 0;font-size:14px"><a href="/#games" style="display:inline-block;padding:8px 0;color:#173c32;text-underline-offset:4px">← bcoombs.com</a></nav>`;
+  const link = `<nav aria-label="Site" style="max-width:920px;margin:0 auto;padding:16px 24px 0;font-size:14px"><a href="/#projects" style="display:inline-block;padding:8px 0;color:#173c32;text-underline-offset:4px">← bcoombs.com</a></nav>`;
   return html.replace('<body>', () => `<body>${link}`);
 }
 

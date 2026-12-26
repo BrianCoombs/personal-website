@@ -11,7 +11,7 @@ const nextConfig: NextConfig = {
     return [
       { source: '/for-fun/apps/blackjack', destination: '/blackjack', permanent: true },
       { source: '/for-fun/blackjack', destination: '/blackjack', permanent: true },
-      { source: '/for-fun', destination: '/#games', permanent: true },
+      { source: '/for-fun', destination: '/#projects', permanent: true },
     ];
   },
   // Static games built elsewhere and copied into public/ (e.g. fun-projects/dice).

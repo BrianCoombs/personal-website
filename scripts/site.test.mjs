@@ -27,11 +27,11 @@ test('blackjack is public and keeps its safe headers', async () => {
   }
   // Saved games live under these names; renaming them loses people's sessions.
   for (const key of ['blackjack-tracker-v1', 'blackjack-simulator-v1', 'blackjack-view']) assert.ok(html.includes(key));
-  assert.ok(html.includes('href="/#games"'));
+  assert.ok(html.includes('href="/#projects"'));
 });
 
 test('old blackjack addresses redirect', async () => {
-  for (const [from, to] of [['/for-fun/apps/blackjack', '/blackjack'], ['/for-fun/blackjack', '/blackjack'], ['/for-fun', '/#games']]) {
+  for (const [from, to] of [['/for-fun/apps/blackjack', '/blackjack'], ['/for-fun/blackjack', '/blackjack'], ['/for-fun', '/#projects']]) {
     const response = await get(from);
     assert.equal(response.status, 308, from);
     const location = new URL(response.headers.get('location'), base);
@@ -40,10 +40,14 @@ test('old blackjack addresses redirect', async () => {
   assert.equal((await get('/for-fun/login')).status, 404);
 });
 
-test('home page links every game and leaves the duck out', async () => {
+test('home page links every project without scripts and leaves the duck out', async () => {
   const html = await (await get('/')).text();
-  for (const href of ['/poker', '/blackjack', '/dice', '/sushi', 'https://pickflick.vercel.app/']) assert.ok(html.includes(`href="${href}"`), href);
+  for (const href of ['/poker', '/blackjack', '/dice', '/sushi', 'https://pickflick.vercel.app/', 'https://intern.house/', 'https://foundcom.org/home-for-the-holidays/']) assert.ok(html.includes(`href="${href}"`), href);
   assert.doesNotMatch(html, /duck/i);
+  // Every picture and clip the cards point at is really there.
+  for (const [, file] of html.matchAll(/(?:src="|url=)((?:\/|%2F)projects(?:\/|%2F)[\w.-]+)/g)) {
+    assert.equal((await get(decodeURIComponent(file))).status, 200, file);
+  }
 });
 
 test('the other pages still load', async () => {

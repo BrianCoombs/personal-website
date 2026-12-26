@@ -9,15 +9,16 @@ I'm an AI engineer and entrepreneur with a passion for building products that ma
 ## App structure
 
 ```
-app/page.tsx          Home: game stack, the games, projects, about
+app/page.tsx          Home: hero, project carousel, about
 app/blackjack/        Serves content/blackjack.html as a public static page
 app/blog, privacy, tc, workout-coach
-components/home/      Game stack, dice tray, poker/blackjack/sushi artwork
+components/project-carousel.tsx
 content/blog/         Markdown posts
 content/blackjack.html
-lib/games.ts          The games in the stack
+lib/projects.ts       The projects in the carousel: text, links, colors
 public/dice/          Low Roll, built elsewhere and copied in
-docs/design/          Direction B, the design that wasn't picked
+public/projects/      A picture (and sometimes a clip) for each project
+docs/design/carousel/ Stills and a phone video of the home page
 ```
 
 ## Games
@@ -42,14 +43,19 @@ cp ../../fun-projects/blackjack-tracker.html content/blackjack.html
 and blocks network access. Games are saved in the visitor's browser under `blackjack-tracker-v1`,
 `blackjack-simulator-v1` and `blackjack-view`; renaming those loses saved sessions.
 
-## Design
+## Project carousel
 
-The home page is a stack of game boxes. Each box and its open tray use that game's own lettering and colors, so when a
-game's look changes, change its box in `app/globals.css` too. Light and dark follow the device until someone uses the
-toggle.
+Three projects at a time on a computer, two on a tablet, one on a phone. It moves on by one every 6 seconds, waits while
+someone points at it, touches it or tabs into it, and stops for good once they use the arrows, names or a swipe. With
+reduced motion on, nothing moves by itself. Without scripts it's a plain row that scrolls sideways.
 
-The PickFlick home screenshot is the live site. The swipe and match screenshots are PickFlick's real components rendered
-locally with one sample film (Forbidden Planet, public-domain poster).
+To add a project, add it to `lib/projects.ts` and put a 960×768 picture at `public/projects/<id>.webp`. For a clip, set
+`clip: true` and add a silent 5:4 `public/projects/<id>.mp4` whose first frame is that picture.
+
+The pictures are the real apps. Poker was run locally with made-up players, and Sushi Ledger locally with people's names
+taken out; do the same when retaking them. The two inner PickFlick screens are its real components with a sample film.
+
+The site is dark until someone switches it to light.
 
 ## Check it
 
