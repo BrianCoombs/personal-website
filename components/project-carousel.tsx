@@ -39,6 +39,7 @@ export function ProjectCarousel() {
 
   /** Keep the current card in place, with `before` cards waiting on its left. */
   const arrange = useCallback((before: number) => {
+    if (!track.current) return
     const all = cards()
     all.forEach((card, i) => { card.style.order = String(wrap(i - current.current + before)) })
     const first = all[wrap(current.current - before)]
@@ -47,12 +48,16 @@ export function ProjectCarousel() {
 
   /** Room on both sides, so a swipe can go either way. */
   const center = useCallback(() => {
-    const per = Math.max(1, Math.round(track.current!.clientWidth / cards()[0].getBoundingClientRect().width))
+    // Gone once the page is left, and briefly without a width while it's being laid out.
+    const width = track.current?.clientWidth
+    if (!width) return
+    const per = Math.max(1, Math.round(width / cards()[0].getBoundingClientRect().width))
     setShown(per)
     arrange(Math.floor((COUNT - per) / 2))
   }, [arrange])
 
   const go = useCallback((steps: number) => {
+    if (!track.current?.clientWidth) return
     arrange(steps < 0 ? -steps : 0)
     const target = cards()[wrap(current.current + steps)]
     const first = cards()[wrap(current.current + Math.min(steps, 0))]
@@ -111,7 +116,7 @@ export function ProjectCarousel() {
 
     let width = el.clientWidth
     const resize = new ResizeObserver(() => {
-      if (el.clientWidth === width) return
+      if (!el.clientWidth || el.clientWidth === width) return
       width = el.clientWidth
       center()
     })

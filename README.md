@@ -59,7 +59,8 @@ The two inner PickFlick screens are its real components with a sample film.
 ## Look
 
 Green felt and dice yellow, with Caprasimo for headings and Figtree for everything else. The colors are the variables at
-the top of `app/globals.css`; the two backgrounds are repeated in `lib/theme.ts` for the browser bar. Each project card
+the top of `app/globals.css`; the two backgrounds are repeated in `lib/theme.ts` for the browser bar. `app/font-stand-ins.css` sizes the visitor's own
+fonts to match until those two arrive; redo its numbers if a font changes. Each project card
 brings its own colors from `lib/projects.ts`. The site is dark until someone switches it to light.
 
 ## Check it

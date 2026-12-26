@@ -55,3 +55,9 @@ test('the other pages still load', async () => {
     assert.equal((await get(path)).status, 200, path);
   }
 });
+
+test('a wrong address gets the site\'s own 404 page', async () => {
+  const response = await get('/no-such-page');
+  assert.equal(response.status, 404);
+  assert.match(await response.text(), /nothing at this address/);
+});

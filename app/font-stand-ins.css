@@ -1,0 +1,85 @@
+/*
+ * Stand-ins shown until Caprasimo and Figtree arrive. Each is a font the visitor already has, scaled to the
+ * real one's width and height so nothing moves when they swap. app/layout.tsx lists them in order.
+ */
+@font-face {
+  font-family: "Caprasimo Georgia";
+  src: local("Georgia Bold"), local("Georgia-Bold");
+  font-weight: 400;
+  size-adjust: 98.81%;
+  ascent-override: 92.90%;
+  descent-override: 23.18%;
+  line-gap-override: 0.00%;
+}
+@font-face {
+  font-family: "Caprasimo Noto";
+  src: local("Noto Serif Bold"), local("NotoSerif-Bold");
+  font-weight: 400;
+  size-adjust: 101.01%;
+  ascent-override: 90.88%;
+  descent-override: 22.67%;
+  line-gap-override: 0.00%;
+}
+@font-face {
+  font-family: "Caprasimo DejaVu";
+  src: local("DejaVu Serif Bold"), local("DejaVuSerif-Bold");
+  font-weight: 400;
+  size-adjust: 90.14%;
+  ascent-override: 101.84%;
+  descent-override: 25.41%;
+  line-gap-override: 0.00%;
+}
+@font-face {
+  font-family: "Figtree Arial";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+  font-weight: 400 500;
+  size-adjust: 100.94%;
+  ascent-override: 94.12%;
+  descent-override: 24.77%;
+  line-gap-override: 0.00%;
+}
+@font-face {
+  font-family: "Figtree Arial";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 600 700;
+  size-adjust: 95.41%;
+  ascent-override: 99.57%;
+  descent-override: 26.20%;
+  line-gap-override: 0.00%;
+}
+@font-face {
+  font-family: "Figtree Roboto";
+  src: local("Roboto"), local("Roboto Regular"), local("Roboto-Regular");
+  font-weight: 400 500;
+  size-adjust: 101.10%;
+  ascent-override: 93.96%;
+  descent-override: 24.73%;
+  line-gap-override: 0.00%;
+}
+@font-face {
+  font-family: "Figtree Roboto";
+  src: local("Roboto Bold"), local("Roboto-Bold");
+  font-weight: 600 700;
+  size-adjust: 101.23%;
+  ascent-override: 93.85%;
+  descent-override: 24.70%;
+  line-gap-override: 0.00%;
+}
+@font-face {
+  font-family: "Figtree DejaVu";
+  src: local("DejaVu Sans"), local("DejaVuSans");
+  font-weight: 400 500;
+  size-adjust: 88.29%;
+  ascent-override: 107.60%;
+  descent-override: 28.32%;
+  line-gap-override: 0.00%;
+}
+@font-face {
+  font-family: "Figtree DejaVu";
+  src: local("DejaVu Sans Bold"), local("DejaVuSans-Bold");
+  font-weight: 600 700;
+  size-adjust: 79.57%;
+  ascent-override: 119.39%;
+  descent-override: 31.42%;
+  line-gap-override: 0.00%;
+}

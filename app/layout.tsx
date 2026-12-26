@@ -3,11 +3,12 @@ import { Caprasimo, Figtree } from "next/font/google";
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/footer";
 import { barColor } from "@/lib/theme";
+import "./font-stand-ins.css";
 import "./globals.css";
 
-// "optional": a font that arrives late waits for the next page, so nothing on screen moves.
-const caprasimo = Caprasimo({ variable: "--font-caprasimo", weight: "400", display: "optional", subsets: ["latin"] });
-const figtree = Figtree({ variable: "--font-figtree", display: "optional", subsets: ["latin"] });
+// Until these arrive, stand-ins of the same width and height hold their place (font-stand-ins.css).
+const caprasimo = Caprasimo({ variable: "--font-caprasimo", weight: "400", subsets: ["latin"], adjustFontFallback: false, fallback: ["Caprasimo Georgia", "Caprasimo Noto", "Caprasimo DejaVu"] });
+const figtree = Figtree({ variable: "--font-figtree", subsets: ["latin"], adjustFontFallback: false, fallback: ["Figtree Arial", "Figtree Roboto", "Figtree DejaVu"] });
 
 // Dark unless the visitor picked light; set before the first paint
 const themeScript = `try{if(localStorage.getItem("theme")==="light"){document.documentElement.classList.remove("dark");document.querySelector("meta[name=theme-color]").content="${barColor.light}"}}catch(e){}`;
