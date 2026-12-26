@@ -7,7 +7,7 @@ export default async function BlogPage() {
   return (
     <div className="container py-24 sm:py-32">
       <div className="mx-auto max-w-3xl">
-        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl mb-8">
+        <h1 className="text-4xl sm:text-5xl mb-8">
           Blog
         </h1>
         <p className="text-lg text-muted-foreground mb-12">
