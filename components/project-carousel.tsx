@@ -27,7 +27,9 @@ export function ProjectCarousel() {
   const [shown, setShown] = useState(1)
   const [turning, setTurning] = useState(false)
   const [clips, setClips] = useState(false)
-  const [held, setHeld] = useState(false)
+  const [hovered, setHovered] = useState(false)
+  const [focused, setFocused] = useState(false)
+  const [touched, setTouched] = useState(false)
   const [inView, setInView] = useState(false)
 
   const cards = () => Array.from(track.current?.children ?? []) as HTMLElement[]
@@ -95,7 +97,7 @@ export function ProjectCarousel() {
 
   const onTouchEnd = () => {
     touching.current = false
-    setHeld(false)
+    setTouched(false)
     settleSoon()
   }
 
@@ -123,6 +125,8 @@ export function ProjectCarousel() {
     }
   }, [center])
 
+  const held = hovered || focused || touched
+
   // Turn one card at a time. Background tabs wait too.
   useEffect(() => {
     if (!turning || held || !inView) return
@@ -148,7 +152,6 @@ export function ProjectCarousel() {
     }
   }, [clips])
 
-  const moving = turning || clips
   const visible = (i: number) => wrap(i - index) < shown
   const jump = (i: number) => {
     const ahead = wrap(i - current.current)
@@ -169,16 +172,21 @@ export function ProjectCarousel() {
   }
 
   return (
-    <div role="group" aria-roledescription="carousel" aria-label="Projects" onKeyDown={onKeyDown}>
+    <div
+      role="group"
+      aria-roledescription="carousel"
+      aria-label="Projects"
+      onKeyDown={onKeyDown}
+      onPointerEnter={event => event.pointerType === "mouse" && setHovered(true)}
+      onPointerLeave={event => event.pointerType === "mouse" && setHovered(false)}
+      onFocus={event => event.target.matches(":focus-visible") && setFocused(true)}
+      onBlur={event => !event.currentTarget.contains(event.relatedTarget) && setFocused(false)}
+    >
       <ul
         ref={track}
         className="carousel"
         onScroll={onScroll}
-        onPointerEnter={event => event.pointerType === "mouse" && setHeld(true)}
-        onPointerLeave={event => event.pointerType === "mouse" && setHeld(false)}
-        onFocus={event => event.target.matches(":focus-visible") && setHeld(true)}
-        onBlur={event => !event.currentTarget.contains(event.relatedTarget) && setHeld(false)}
-        onTouchStart={() => { touching.current = swiped.current = true; setHeld(true) }}
+        onTouchStart={() => { touching.current = swiped.current = true; setTouched(true) }}
         onTouchEnd={onTouchEnd}
         onTouchCancel={onTouchEnd}
         onWheel={event => { if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) swiped.current = true }}
@@ -221,8 +229,8 @@ export function ProjectCarousel() {
         </p>
         <div className="carousel-buttons">
           <button type="button" aria-label="Previous project" onClick={() => choose(-1)}><ChevronLeft /></button>
-          <button type="button" aria-label={moving ? "Pause" : "Play"} onClick={() => { setTurning(!moving); setClips(!moving) }}>
-            {moving ? <Pause /> : <Play />}
+          <button type="button" aria-label={turning ? "Pause" : "Play"} onClick={() => { setTurning(!turning); setClips(!turning) }}>
+            {turning ? <Pause /> : <Play />}
           </button>
           <button type="button" aria-label="Next project" onClick={() => choose(1)}><ChevronRight /></button>
         </div>

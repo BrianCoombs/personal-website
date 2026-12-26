@@ -46,8 +46,8 @@ and blocks network access. Games are saved in the visitor's browser under `black
 ## Project carousel
 
 Three projects at a time on a computer, two on a tablet, one on a phone. It moves on by one every 6 seconds, waits while
-someone points at it, touches it or tabs into it, and stops for good once they use the arrows, names or a swipe. With
-reduced motion on, nothing moves by itself. Without scripts it's a plain row that scrolls sideways.
+someone points at it, touches it or tabs into it (controls included), and stops once they use the arrows, names or a swipe.
+Play starts it again; Pause stops the clips too. With reduced motion on, nothing moves by itself. Without scripts it's a plain row that scrolls sideways.
 
 To add a project, add it to `lib/projects.ts` and put a 960×768 picture at `public/projects/<id>.webp`. For a clip, set
 `clip: true` and add a silent 5:4 `public/projects/<id>.mp4` whose first frame is that picture.
