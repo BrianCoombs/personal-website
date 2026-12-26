@@ -89,12 +89,17 @@ body {
   font-family: var(--font-body), sans-serif;
 }
 
-:focus-visible {
-  outline: 3px solid hsl(var(--ring));
-  outline-offset: 3px;
+.prose {
+  --tw-prose-bullets: hsl(var(--muted-foreground));
 }
 
 @layer base {
+  /* Layered so the trays below can swap in their own ring color */
+  :focus-visible {
+    outline: 3px solid hsl(var(--ring));
+    outline-offset: 3px;
+  }
+
   .container {
     @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
   }
