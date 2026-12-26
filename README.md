@@ -56,7 +56,11 @@ The pictures are the real apps. Poker was run locally with made-up players. Sush
 hidden, and its clip ends with the record party, run locally. Keep names out when retaking them.
 The two inner PickFlick screens are its real components with a sample film.
 
-The site is dark until someone switches it to light.
+## Look
+
+Green felt and dice yellow, with Caprasimo for headings and Figtree for everything else. The colors are the variables at
+the top of `app/globals.css`; the two backgrounds are repeated in `lib/theme.ts` for the browser bar. Each project card
+brings its own colors from `lib/projects.ts`. The site is dark until someone switches it to light.
 
 ## Check it
 

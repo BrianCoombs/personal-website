@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
-import { Geist } from "next/font/google";
+import { Caprasimo, Figtree } from "next/font/google";
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/footer";
+import { barColor } from "@/lib/theme";
 import "./globals.css";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+// "optional": a font that arrives late waits for the next page, so nothing on screen moves.
+const caprasimo = Caprasimo({ variable: "--font-caprasimo", weight: "400", display: "optional", subsets: ["latin"] });
+const figtree = Figtree({ variable: "--font-figtree", display: "optional", subsets: ["latin"] });
 
 // Dark unless the visitor picked light; set before the first paint
-const themeScript = `try{if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")}catch(e){}`;
+const themeScript = `try{if(localStorage.getItem("theme")==="light"){document.documentElement.classList.remove("dark");document.querySelector("meta[name=theme-color]").content="${barColor.light}"}}catch(e){}`;
 
 export const metadata: Metadata = {
   title: "Brian Coombs - Co-Founder of Malleable AI",
@@ -48,8 +51,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`dark ${geistSans.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`dark ${caprasimo.variable} ${figtree.variable}`} suppressHydrationWarning>
       <head>
+        <meta name="theme-color" content={barColor.dark} suppressHydrationWarning />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="flex min-h-screen flex-col antialiased">

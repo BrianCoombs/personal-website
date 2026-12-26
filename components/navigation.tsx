@@ -17,7 +17,7 @@ export function Navigation() {
   const isBlogPage = pathname.startsWith("/blog")
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/90">
       <div className="container flex h-16 items-center justify-between">
         <nav className="flex items-center space-x-6 text-sm font-medium">
           {navItems.map((item) => {
@@ -30,8 +30,8 @@ export function Navigation() {
                 key={item.name}
                 href={item.href}
                 className={cn(
-                  "transition-colors hover:text-foreground/80",
-                  isActive ? "text-foreground" : "text-foreground/60"
+                  "transition-colors hover:text-foreground",
+                  isActive ? "text-foreground" : "text-muted-foreground"
                 )}
               >
                 {item.name}

@@ -2,49 +2,56 @@
 @plugin "@tailwindcss/typography";
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Colors from the game tables: green felt and the yellow of the dice.
+   The two backgrounds are repeated in lib/theme.ts for the browser bar. */
 :root {
-  --background: 0 0% 100%;
-  --foreground: 0 0% 3.9%;
-  --card: 0 0% 100%;
-  --card-foreground: 0 0% 3.9%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 0 0% 3.9%;
-  --primary: 0 0% 9%;
-  --primary-foreground: 0 0% 98%;
-  --secondary: 0 0% 96.1%;
-  --secondary-foreground: 0 0% 9%;
-  --muted: 0 0% 96.1%;
-  --muted-foreground: 0 0% 45.1%;
-  --accent: 0 0% 96.1%;
-  --accent-foreground: 0 0% 9%;
+  color-scheme: light;
+  --background: 102 31.3% 93.7%;
+  --foreground: 146 45.5% 12.9%;
+  --card: 102 31.3% 93.7%;
+  --card-foreground: 146 45.5% 12.9%;
+  --popover: 102 31.3% 93.7%;
+  --popover-foreground: 146 45.5% 12.9%;
+  --primary: 156.6 79.8% 21.4%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 116.8 26.8% 86.1%;
+  --secondary-foreground: 146 45.5% 12.9%;
+  --muted: 116.8 26.8% 86.1%;
+  --muted-foreground: 142.8 18.7% 30.4%;
+  --accent: 116.8 26.8% 86.1%;
+  --accent-foreground: 146 45.5% 12.9%;
   --destructive: 0 84.2% 60.2%;
   --destructive-foreground: 0 0% 98%;
-  --border: 0 0% 89.8%;
-  --input: 0 0% 89.8%;
-  --ring: 0 0% 3.9%;
+  --border: 122.6 20.7% 78.2%;
+  --input: 122.6 20.7% 78.2%;
+  --ring: 156.6 79.8% 21.4%;
   --radius: 0.5rem;
+  --dice: 45.9 100% 62.4%;
+  --heading: 146 45.5% 12.9%;
 }
 
 .dark {
-  --background: 0 0% 3.9%;
-  --foreground: 0 0% 98%;
-  --card: 0 0% 3.9%;
-  --card-foreground: 0 0% 98%;
-  --popover: 0 0% 3.9%;
-  --popover-foreground: 0 0% 98%;
-  --primary: 0 0% 98%;
-  --primary-foreground: 0 0% 9%;
-  --secondary: 0 0% 14.9%;
-  --secondary-foreground: 0 0% 98%;
-  --muted: 0 0% 14.9%;
-  --muted-foreground: 0 0% 63.9%;
-  --accent: 0 0% 14.9%;
-  --accent-foreground: 0 0% 98%;
+  color-scheme: dark;
+  --background: 155.5 47.8% 9%;
+  --foreground: 83.1 41.9% 93.9%;
+  --card: 155.5 47.8% 9%;
+  --card-foreground: 83.1 41.9% 93.9%;
+  --popover: 155.5 47.8% 9%;
+  --popover-foreground: 83.1 41.9% 93.9%;
+  --primary: 45.9 100% 62.4%;
+  --primary-foreground: 145.3 32.2% 11.6%;
+  --secondary: 152.7 38.8% 16.7%;
+  --secondary-foreground: 83.1 41.9% 93.9%;
+  --muted: 152.7 38.8% 16.7%;
+  --muted-foreground: 137.8 18.6% 71.6%;
+  --accent: 152.7 38.8% 16.7%;
+  --accent-foreground: 83.1 41.9% 93.9%;
   --destructive: 0 62.8% 30.6%;
   --destructive-foreground: 0 0% 98%;
-  --border: 0 0% 14.9%;
-  --input: 0 0% 14.9%;
-  --ring: 0 0% 83.1%;
+  --border: 153.5 30.4% 22%;
+  --input: 153.5 30.4% 22%;
+  --ring: 45.9 100% 62.4%;
+  --heading: 45.9 100% 62.4%;
 }
 
 @theme inline {
@@ -65,16 +72,33 @@
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
-  --font-sans: var(--font-geist-sans);
+  --color-heading: hsl(var(--heading));
+  --color-dice: hsl(var(--dice));
+  --font-sans: var(--font-figtree), sans-serif;
+  --font-display: var(--font-caprasimo), serif;
 }
 
-* {
-  @apply border-border;
+@layer base {
+  * {
+    @apply border-border;
+  }
 }
 
 body {
   @apply bg-background text-foreground;
   font-family: var(--font-sans);
+}
+
+::selection {
+  background: hsl(var(--dice));
+  color: hsl(146 45.5% 12.9%);
+}
+
+@layer base {
+  :focus-visible {
+    outline: 3px solid hsl(var(--ring));
+    outline-offset: 3px;
+  }
 }
 
 html {
@@ -132,6 +156,8 @@ html {
     scroll-snap-align: start;
     scroll-snap-stop: always;
   }
+  /* The page's yellow would vanish on a yellow card */
+  .project ::selection { background: var(--ink); color: var(--card-color); }
   .project-picture {
     position: relative;
     aspect-ratio: 5 / 4;
@@ -153,10 +179,9 @@ html {
     padding: 1.5rem;
   }
   .project-text h3 {
-    font-size: 1.625rem;
-    font-weight: 700;
+    font-family: var(--font-display);
+    font-size: 1.75rem;
     line-height: 1.15;
-    letter-spacing: -0.02em;
   }
   .project-text p {
     margin-top: 0.75rem;
@@ -202,7 +227,7 @@ html {
   .carousel-count { font-variant-numeric: tabular-nums; }
   .carousel-buttons { display: flex; gap: 0.5rem; }
   .carousel-buttons button {
-    @apply flex h-11 w-11 items-center justify-center rounded-full border bg-background hover:bg-accent;
+    @apply flex h-11 w-11 items-center justify-center rounded-full border border-muted-foreground/70 bg-background hover:bg-accent;
   }
   .carousel-buttons svg { width: 1.25rem; height: 1.25rem; }
   @media (min-width: 64rem) {
@@ -212,7 +237,7 @@ html {
     }
     .carousel-names button[aria-current] {
       @apply font-semibold text-foreground;
-      box-shadow: inset 0 -2px hsl(var(--foreground));
+      box-shadow: inset 0 -3px hsl(var(--primary));
     }
     .carousel-count { @apply sr-only; }
   }
