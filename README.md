@@ -4,7 +4,7 @@ My personal portfolio website built with Next.js 15, showcasing projects, blog p
 
 ## About Me
 
-I'm an AI engineer and entrepreneur with a passion for building products that make people's lives easier. Currently at Malleable AI, I help companies leverage artificial intelligence to automate repetitive tasks and create remarkable experiences. Based in Austin, TX.
+I'm an AI engineer and entrepreneur with a passion for building products that make people's lives easier. As co-founder of Malleable AI, I help companies leverage artificial intelligence to automate repetitive tasks and create remarkable experiences. Based in Austin, TX.
 
 ## App structure
 

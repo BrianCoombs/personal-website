@@ -37,6 +37,7 @@ export function AboutSection() {
                   </a>
                   {" "}— Building custom AI solutions that transform how businesses operate
                 </p>
+                <p className="text-sm text-muted-foreground">Co-Founder</p>
               </div>
             </div>
             

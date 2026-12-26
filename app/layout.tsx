@@ -10,9 +10,9 @@ const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const themeScript = `try{if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")}catch(e){}`;
 
 export const metadata: Metadata = {
-  title: "Brian Coombs - AI Engineer",
-  description: "AI engineer passionate about helping companies and non-profits use AI to automate monotony and create wow moments. Currently at Malleable AI.",
-  keywords: ["AI Engineer", "Machine Learning", "Automation", "Austin, TX", "Malleable AI", "Brian Coombs"],
+  title: "Brian Coombs - Co-Founder of Malleable AI",
+  description: "Co-founder of Malleable AI, passionate about helping companies and non-profits use AI to automate monotony and create wow moments.",
+  keywords: ["Co-Founder", "AI Engineer", "Machine Learning", "Automation", "Austin, TX", "Malleable AI", "Brian Coombs"],
   authors: [{ name: "Brian Coombs" }],
   creator: "Brian Coombs",
   openGraph: {
@@ -20,13 +20,13 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: "https://briancoombs.com",
     siteName: "Brian Coombs",
-    title: "Brian Coombs - AI Engineer",
-    description: "AI engineer passionate about helping companies and non-profits use AI to automate monotony and create wow moments.",
+    title: "Brian Coombs - Co-Founder of Malleable AI",
+    description: "Co-founder of Malleable AI, passionate about helping companies and non-profits use AI to automate monotony and create wow moments.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Brian Coombs - AI Engineer",
-    description: "AI engineer passionate about helping companies and non-profits use AI to automate monotony and create wow moments.",
+    title: "Brian Coombs - Co-Founder of Malleable AI",
+    description: "Co-founder of Malleable AI, passionate about helping companies and non-profits use AI to automate monotony and create wow moments.",
     creator: "@briancoombs",
   },
   robots: {

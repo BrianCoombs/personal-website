@@ -18,7 +18,7 @@ export function HeroSection() {
           Brian Coombs
         </h1>
         <p className="mt-6 text-lg leading-8 text-muted-foreground">
-          AI engineer (currently at <a href="https://malleable.ai" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Malleable AI</a>) passionate about helping companies and non-profits use AI to
+          Co-founder of <a href="https://malleable.ai" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Malleable AI</a>, passionate about helping companies and non-profits use AI to
           automate monotony and create wow moments. Love iterating quickly with customers on tools that make life easier.
         </p>
         <div className="mt-10 flex items-center justify-center gap-x-6">
