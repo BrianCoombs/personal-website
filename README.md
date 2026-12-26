@@ -52,8 +52,9 @@ Play starts it again; Pause stops the clips too. With reduced motion on, nothing
 To add a project, add it to `lib/projects.ts` and put a 960×768 picture at `public/projects/<id>.webp`. For a clip, set
 `clip: true` and add a silent 5:4 `public/projects/<id>.mp4` whose first frame is that picture.
 
-The pictures are the real apps. Poker was run locally with made-up players, and Sushi Ledger locally with people's names
-taken out; do the same when retaking them. The two inner PickFlick screens are its real components with a sample film.
+The pictures are the real apps. Poker was run locally with made-up players. Sushi Ledger is its live page with people's names
+hidden, and its clip ends with the record party, run locally. Keep names out when retaking them.
+The two inner PickFlick screens are its real components with a sample film.
 
 The site is dark until someone switches it to light.
 
